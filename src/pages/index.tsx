@@ -196,6 +196,12 @@ const INTEGRATIONS: Integration[] = [
     description: 'A driver adapter — run a Prisma schema on postgrejs instead of pg.',
     logo: fullLogo('Prisma', '/img/prisma-full-light.svg', '/img/prisma-full-dark.svg'),
   },
+  {
+    name: 'MikroORM',
+    href: '/docs/integrations/mikro-orm',
+    description: 'A data-mapper ORM with a unit of work — your entities, repositories and migrations stay as they are.',
+    logo: fullLogo('MikroORM', '/img/mikro-orm-full-light.svg', '/img/mikro-orm-full-dark.svg'),
+  },
 ];
 
 const BEFORE_AFTER = [
