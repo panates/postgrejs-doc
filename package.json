@@ -37,7 +37,7 @@
     "@docusaurus/types": "^3.10.2",
     "@types/react": "^19.3.3",
     "typescript": "6.0.3",
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.169.1"
   },
   "browserslist": {
     "production": [
