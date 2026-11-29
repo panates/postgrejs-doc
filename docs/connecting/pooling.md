@@ -101,7 +101,13 @@ These behave like `Connection.query()`/`Connection.execute()` (see [Simple Query
 
 `Pool` is built on top of [lightning-pool](https://www.npmjs.com/package/lightning-pool) and exposes its sizing
 knobs directly: `min`, `max`, `minIdle`, `idleTimeoutMillis`, `acquireTimeoutMillis`, `acquireMaxRetries`,
-`acquireRetryWait`, `maxQueue`, and `validation`. `max` defaults to `10`.
+`acquireRetryWait`, `maxQueue`, `maxUses`, and `validation`. `max` defaults to `10`.
+
+`maxUses` (since 3.16.0) retires a connection after it has been handed out that many times: `release()`
+closes it instead of returning it to the idle list. `0`, the default, means no limit. It is `pg-pool`'s option of
+the same name and behaves the same way. `maxUses: 1` makes every acquire open a fresh connection, which is what a
+platform that forbids sharing a connection between requests needs (see
+[Cloudflare Workers](./cloudflare-workers.md#other-differences-worth-knowing)).
 
 See [PoolConfiguration](../api/interfaces/pool-configuration.md) for the full list and defaults. See
 [Pool Properties](#pool-properties) above for the runtime counters that reflect these settings in practice.
