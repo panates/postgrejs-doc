@@ -250,6 +250,20 @@ const RUNTIMES = [
     description: 'With nodejs_compat — TLS through the runtime’s own socket, or Hyperdrive for everything else.',
     logo: <img src="/img/cloudflare-logo.svg" alt="Cloudflare Workers" className={styles.integrationLogo} />,
   },
+  {
+    name: 'Web Browser',
+    href: '/docs/guides/browsers',
+    description: 'The same client, now in the browser: query PostgreSQL right from your web app.',
+    logo: (
+      <div className={styles.avatarGroup}>
+        {['Chrome', 'Firefox', 'Safari', 'Edge'].map(b => (
+          <span key={b} className={styles.avatar}>
+            <img src={`/img/browser-${b.toLowerCase()}.svg`} alt={b} title={b} />
+          </span>
+        ))}
+      </div>
+    ),
+  },
 ];
 
 function Hero() {
