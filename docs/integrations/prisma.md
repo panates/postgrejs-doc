@@ -316,7 +316,7 @@ and then `SET TRANSACTION ISOLATION LEVEL`.
 `pg` reports the number of rows a `SELECT` returned as its `rowCount` and `@prisma/adapter-pg`
 passes that through; `postgrejs` reports `rowsAffected` only for `INSERT`/`UPDATE`/`DELETE`/`MERGE`.
 This adapter falls back to the row count so the number `$executeRaw` gives back doesn't change when
-you switch.
+you switch. Since 3.17.0 `postgrejs` also reports that count as `rowCount`.
 
 ## Full documentation
 

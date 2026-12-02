@@ -55,8 +55,8 @@ export default {
 
 - Connecting, querying, and every decode path — the wire protocol needs nothing the runtime doesn't
   have.
-- SCRAM and MD5 [authentication](./ssl-tls.md#authentication-methods). The primitives all exist and
-  are synchronous under `nodejs_compat`: `randomBytes`, `createHash`, `createHmac`, `pbkdf2Sync`.
+- SCRAM and MD5 [authentication](./ssl-tls.md#authentication-methods). SCRAM runs on WebCrypto
+  (`crypto.subtle`) since 3.17.0, and MD5 on `node:crypto`'s `createHash` under `nodejs_compat`.
 - [Prepared statements](../querying/prepared-statements.md), [cursors](../querying/cursors.md),
   [`COPY`](../bulk-data/copy.md) and [large objects](../bulk-data/large-objects.md) — none of them
   touches the runtime any differently from a query.

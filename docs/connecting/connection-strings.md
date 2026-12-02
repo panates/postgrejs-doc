@@ -44,12 +44,24 @@ unix:///var/run/postgresql?db=mydb
 For socket URIs, the socket path is the hostname plus pathname combined; the database is read from the `db`
 query parameter rather than the path.
 
+## WebSocket relay addresses
+
+Since 3.17.0 a bare `ws://` or `wss://` string is the address of a WebSocket relay, and so is a `host`
+query parameter that holds one:
+
+```
+wss://relay.example.com/postgres
+postgres://alice@localhost/app?host=wss://relay.example.com/postgres
+```
+
+The address is kept whole, port and path included. See [Browsers & WebSocket Relays](./browsers.md).
+
 ## Query parameters
 
 | Key                     | Type   | Description |
 |:-------------------------|:-------|:------------|
 | `db`                      | string | Database name (used for TCP too, and required for socket URIs since there's no path segment for it). |
-| `host`                    | string | Overrides the host parsed from the authority. |
+| `host`                    | string | Overrides the host parsed from the authority. May be a `ws://` or `wss://` relay address. |
 | `schema`                  | string | Default schema (search_path). |
 | `application_name`        | string | Sets `applicationName`, reported to the server as `application_name`. |
 | `sslmode`                 | string | `require`, `verify-ca`, or `verify-full` turn on `requireSSL`; any other value leaves it off. |
