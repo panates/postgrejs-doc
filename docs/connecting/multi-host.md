@@ -30,6 +30,8 @@ const connection = new Connection({
 await connection.connect();
 ```
 
+A list can mix `ws://` and `wss://` [WebSocket relay addresses](./browsers.md) with ordinary hosts (since 3.17.0); each relay address is kept whole and takes no port.
+
 Host selection happens when a connection is opened, so a cluster that has already failed over to another node is picked up on the *next* connect — a query already in flight when a server goes down still fails and must be retried by the caller.
 
 ## `targetSessionAttrs`

@@ -54,6 +54,10 @@ const connection = new Connection({
 
 postgrejs supports every password-based authentication method PostgreSQL offers: cleartext password, MD5, and SASL/SCRAM-SHA-256 (including the channel-bound `SCRAM-SHA-256-PLUS` variant). The right method is negotiated automatically based on what the server requests — nothing to configure beyond `user`/`password`.
 
+Since 3.17.0 SCRAM is computed with WebCrypto (`crypto.subtle`) on every runtime, Node included; MD5 still uses `node:crypto` on Node.
+
+Through a [WebSocket relay](./browsers.md) none of the TLS options on this page apply: `ssl`, `requireSSL` and `sslNegotiation: 'direct'` are refused with a relay address, and SCRAM runs without channel binding. Use a `wss://` address instead.
+
 ## Channel binding
 
 `channelBinding` controls whether SCRAM authentication binds itself to the TLS channel:

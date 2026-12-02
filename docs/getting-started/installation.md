@@ -19,6 +19,8 @@ npm install postgrejs
 - Cloudflare Workers — with `nodejs_compat`. Not in the CI matrix yet: it was measured by hand against
   PostgreSQL 18, a plain connection and a TLS one, and what the runtime does and doesn't allow is written
   down in [Cloudflare Workers](../connecting/cloudflare-workers.md).
+- Browsers — through a WebSocket relay, since 3.17.0. Bundlers pick the browser build from the package's
+  `browser` export condition; see [Browsers & WebSocket Relays](../connecting/browsers.md).
 
 ## Module format
 

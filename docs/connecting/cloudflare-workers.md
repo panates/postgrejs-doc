@@ -13,6 +13,9 @@ the package itself and no build step of its own: the `nodejs_compat` flag suppli
 Cloudflare Workers support is in postgrejs **3.14.0** and later.
 :::
 
+The [browser build](./browsers.md) added in 3.17.0 does not affect a Worker: it keeps getting the
+build with TCP sockets.
+
 Everything below was measured by the maintainers on **workerd via `wrangler dev`**, against
 PostgreSQL 18 — by hand: unlike Node.js and Bun, Workers isn't in the CI test matrix yet.
 
@@ -55,8 +58,8 @@ export default {
 
 - Connecting, querying, and every decode path — the wire protocol needs nothing the runtime doesn't
   have.
-- SCRAM and MD5 [authentication](./ssl-tls.md#authentication-methods). The primitives all exist and
-  are synchronous under `nodejs_compat`: `randomBytes`, `createHash`, `createHmac`, `pbkdf2Sync`.
+- SCRAM and MD5 [authentication](./ssl-tls.md#authentication-methods). SCRAM runs on WebCrypto
+  (`crypto.subtle`) since 3.17.0, and MD5 on `node:crypto`'s `createHash` under `nodejs_compat`.
 - [Prepared statements](../querying/prepared-statements.md), [cursors](../querying/cursors.md),
   [`COPY`](../bulk-data/copy.md) and [large objects](../bulk-data/large-objects.md) — none of them
   touches the runtime any differently from a query.
