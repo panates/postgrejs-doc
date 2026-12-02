@@ -106,6 +106,7 @@ How postgrejs compares to [`pg`](https://github.com/brianc/node-postgres) (node-
 | Graceful shutdown | ✅ | ❌ <sup><a href="#note-14">14</a></sup> | ✅ |
 | Multiple hosts | ✅ | ❌ | ✅ |
 | LISTEN/NOTIFY | ✅ | 🟡 <sup><a href="#note-15">15</a></sup> | ✅ |
+| Web browser support | ✅ <sup><a href="#note-37">37</a></sup> | ❌ <sup><a href="#note-38">38</a></sup> | ❌ |
 | ***Data types*** |  |  |  |
 | Text encoders | 125 | generic <sup><a href="#note-16">16</a></sup> | 14 |
 | Text decoders | 125 | 44 | 12 <sup><a href="#note-17">17</a></sup> |
@@ -169,5 +170,7 @@ below explain the 🟡 and ❌ entries and the rows that need more than a mark.
 - <a id="note-34"></a><sup>34</sup> No instrumentation package; its README shows how to build query spans from the `postgres:query` channel by hand.
 - <a id="note-35"></a><sup>35</sup> Separate spans for statement preparation, prepared statement execution, transaction commands, pipelines, each cursor fetch (linked to the query that opened the cursor) and COPY.
 - <a id="note-36"></a><sup>36</sup> `db.client.operation.duration` and three pool metrics: connection count, maximum and pending requests. PostgreJS also records returned rows, timeouts, the minimum idle setting, and the time to create, wait for and use a connection.
+- <a id="note-37"></a><sup>37</sup> The `browser` export condition gives bundlers a self-contained build, and a `ws://` or `wss://` host carries the wire protocol through a WebSocket relay to PostgreSQL. Checked by hand in Chrome 156 against PostgreSQL 18, and in CI through a relay on Node and Bun. See [Browsers & WebSocket Relays](../connecting/browsers.md).
+- <a id="note-38"></a><sup>38</sup> pg opens its connection with `net` (`lib/stream.js`) and has no `browser` build, and `pg-cloudflare` resolves to an empty module outside workerd. Neon's `@neondatabase/serverless` speaks the protocol over WebSocket, but it is a separate fork of pg, not pg itself.
 
 For real-world performance numbers backing up "Performance Optimization" above, see [Benchmarks](./benchmarks.md).
