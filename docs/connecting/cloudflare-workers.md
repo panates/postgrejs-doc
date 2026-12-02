@@ -13,6 +13,9 @@ the package itself and no build step of its own: the `nodejs_compat` flag suppli
 Cloudflare Workers support is in postgrejs **3.14.0** and later.
 :::
 
+The [browser build](./browsers.md) added in 3.17.0 does not affect a Worker: it keeps getting the
+build with TCP sockets.
+
 Everything below was measured by the maintainers on **workerd via `wrangler dev`**, against
 PostgreSQL 18 — by hand: unlike Node.js and Bun, Workers isn't in the CI test matrix yet.
 

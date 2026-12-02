@@ -5,10 +5,14 @@ slug: /guides/browsers
 
 # Browsers & WebSocket Relays
 
-A browser cannot open a TCP socket, so postgrejs reaches PostgreSQL from one through a WebSocket
-relay: a small server that accepts a WebSocket and copies its bytes to and from a TCP connection to
-the database. The client speaks the ordinary wire protocol over it. Nothing changes on the database
-side, and no extension is needed.
+With postgrejs, your web app can query PostgreSQL from the browser. The code is the same as on
+Node.js: open a connection, run a query, read the rows.
+
+You don't have to build a backend API for every query. Each user can log in with their own database
+account, and PostgreSQL decides what they are allowed to see.
+
+The one extra piece is a small WebSocket relay in front of the database; the
+[example below](#running-a-relay) is under twenty lines. Nothing changes in the database itself.
 
 :::info Since 3.17.0
 The browser build and `ws://`/`wss://` hosts are in postgrejs **3.17.0** and later.
@@ -28,11 +32,10 @@ const r = await db.query('select now() as t', { objectRows: true });
 await db.close();
 ```
 
-## A relay address is a host
+## Pointing postgrejs at the relay
 
-A `host` that starts with `ws://` or `wss://` is a relay's address, the way a `host` that starts
-with `/` is a Unix socket directory. There is no separate WebSocket option. `port` is not used: the
-relay decides which server the bytes go to.
+Give the relay's `ws://` or `wss://` address as the `host`, as above. There is no separate WebSocket
+option, and `port` is not used, since the relay decides which server it connects to.
 
 The address works everywhere a host does:
 
@@ -43,34 +46,19 @@ The address works everywhere a host does:
   `postgres://alice@localhost/app?host=wss://relay.example.com/postgres`;
 - a [list of hosts](./multi-host.md), beside ordinary ones.
 
-A relay address works the same on any runtime with a global `WebSocket`, not only in a browser. CI
-runs the WebSocket tests on Node and Bun.
+The same address works on any runtime with a global `WebSocket`, not only in a browser; CI runs the
+WebSocket tests on Node and Bun.
 
 ## Installing
 
-`npm install postgrejs` and import it as usual. The package's `exports` carries these conditions,
-in this order:
+`npm install postgrejs` and import it as usual; there is nothing to configure. It adds 114 kB gzipped to the page (383 kB
+minified), and class names are kept, so `Connection` and `DatabaseError` show under their own names
+in the browser console.
 
-```json
-".": {
-  "types": "./index.d.ts",
-  "workerd": "./index.js",
-  "browser": "./browser/index.js",
-  "default": "./index.js"
-}
-```
+## Running a relay
 
-A bundler building for the browser picks `browser/index.js`: a single ES module in which every Node
-module the driver uses is replaced by a browser stand-in (a `Buffer` and stream polyfill, MD5 in
-plain JavaScript, and so on). Nothing needs configuring and nothing else needs installing. The
-bundle is 383 kB minified, 114 kB gzipped. Class names are kept, so `Connection` and
-`DatabaseError` still show under their own names in a browser console.
-
-Cloudflare's bundler asks for `browser` as well as `workerd`. `workerd` comes first, so a Worker
-still gets the build with TCP sockets (see [Cloudflare Workers](./cloudflare-workers.md)); a test in
-the driver's suite pins which file each runtime resolves to.
-
-## What the relay has to do
+A relay is a small server that accepts a WebSocket and copies its bytes to and from a TCP connection
+to PostgreSQL. Whatever you run as one has to:
 
 - Accept a WebSocket and open one TCP connection to PostgreSQL for it.
 - Copy bytes both ways unchanged, and send them to the browser as **binary** frames. The client
@@ -117,10 +105,11 @@ visible to every visitor. A browser connection fits when each user signs in with
 PostgreSQL role and the database's grants and row-level security decide what they may see. It does
 not fit a shared application role; keep those queries on a server.
 
-**Encryption is the WebSocket's.** Use a `wss://` address. TLS between the client and PostgreSQL is
-not negotiated over the relay, so [`ssl`, `requireSSL` and `sslNegotiation: 'direct'`](./ssl-tls.md)
-are refused with a relay address, and SCRAM runs without channel binding. The leg from the relay to
-the database is the relay's to protect.
+**Encrypt with `wss://`.** A `wss://` address encrypts everything between the browser and the relay,
+with the same TLS that protects an `https:` page. PostgreSQL's own TLS settings are not used over a
+relay, so [`ssl`, `requireSSL` and `sslNegotiation: 'direct'`](./ssl-tls.md) are refused with a
+relay address, and SCRAM runs without channel binding. The leg from the relay to the database is the
+relay's to protect.
 
 ## Authentication
 
@@ -146,12 +135,12 @@ On every push, CI also runs the full set of WebSocket tests on Node and Bun thro
 relay: the extended protocol, prepared statements, cursors, `LISTEN`/`NOTIFY`, cancelling and
 pooling. It builds the browser bundle, checks that it imports nothing, and connects with it.
 
-## What is not available
+## Differences from Node.js
 
-- **TLS options** (`ssl`, `requireSSL`, `sslNegotiation`): refused, see [Security](#security).
-- **Unix domain sockets**: a browser has no filesystem to put one on.
-- **An ordinary host** in the browser build: a TCP connection is refused with an error that says to
-  use a `ws://` or `wss://` address.
+- **Encryption comes from the address.** Use `wss://` and the connection is encrypted; there are no
+  `ssl` options to set (see [Security](#security)).
+- **The host is always a relay.** In the browser build, a plain host name or a Unix socket path is
+  refused with an error that says to use a `ws://` or `wss://` address.
 
 ## Tracing
 
