@@ -21,6 +21,7 @@ What one parameter set produced: exactly one per set, in the same order the sets
 |--------------|-----------|---------|----------------------------------------------------------------------------------------------------------|
 | command      | `string`  |         | The command tag PostgreSQL reported for this set (`INSERT`/`UPDATE`/...)                                 |
 | rowsAffected | `number`  |         | Rows affected, for `INSERT`/`UPDATE`/`DELETE`/`MERGE`, as in `QueryResult`                                       |
+| rowCount     | `number`  |         | The command tag's row count, for any command whose tag has one, as in `QueryResult`. Since 3.17.0 |
 | rows         | `any[]`   |         | Rows this set returned, decoded the same way `execute()` decodes them (`rowDecoder` included). Only present when the statement actually returns rows: a plain `UPDATE` without `RETURNING` leaves this `undefined`, not an empty array |
 
 ```ts

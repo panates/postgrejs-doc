@@ -120,8 +120,8 @@ Following the stable database semantic conventions:
 |:----------------------------------|:---------------------------------------------------------|:---------------------------------------------------------------------------------------|
 | `db.system.name`                  | all                                                      | `postgresql`                                                                           |
 | `db.namespace`                    | all                                                      | the database name                                                                      |
-| `server.address`                  | all                                                      | the host the connection reached; the configured host on a pool acquire span            |
-| `server.port`                     | all but unix sockets                                     | its port, 5432 by default                                                              |
+| `server.address`                  | all                                                      | the host the connection reached; the configured host on a pool acquire span. For a WebSocket relay, the relay URL's host name only (since 3.17.0) |
+| `server.port`                     | all but unix sockets                                     | its port, 5432 by default; for a relay, the URL's port, else 443 for `wss://` and 80 for `ws://` |
 | `db.query.text`                   | statements, COPY                                         | the SQL as the application wrote it, see `captureQueryText`                            |
 | `db.operation.name`               | COPY, `prepare()`, cursor fetches, transaction commands  | `COPY`, `PREPARE`, `FETCH`, or the command, e.g. `COMMIT`                              |
 | `db.operation.batch.size`         | `executeBatch()`, `pipeline()`                           | the number of parameter sets or statements, when there are two or more                |

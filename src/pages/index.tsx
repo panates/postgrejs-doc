@@ -86,6 +86,50 @@ while ((row = await result.cursor.next())) {
 }
 await result.cursor.close();`;
 
+const ORBIT = [
+  {name: 'Node.js', src: '/img/nodejs-logo.svg'},
+  {name: 'Bun', src: '/img/bun-logo.svg'},
+  {name: 'Cloudflare Workers', src: '/img/cloudflare-logo.svg'},
+  {name: 'Chrome', src: '/img/browser-chrome.svg'},
+  {name: 'Firefox', src: '/img/browser-firefox.svg'},
+  {name: 'Safari', src: '/img/browser-safari.svg'},
+  {name: 'Edge', src: '/img/browser-edge.svg'},
+];
+
+/* The platforms postgrejs runs on, each joined to the PostgreJS logo by a line. */
+function PlatformOrbit() {
+  return (
+    <div className={styles.orbit}>
+      <div className={styles.orbitSpin}>
+        <svg className={styles.orbitSpokes} viewBox="0 0 100 100" aria-hidden="true">
+          {ORBIT.map((p, i) => {
+            const angle = (i / ORBIT.length) * 2 * Math.PI - Math.PI / 2;
+            const x = (r: number) => 50 + r * Math.cos(angle);
+            const y = (r: number) => 50 + r * Math.sin(angle);
+            return <line key={p.name} x1={x(21)} y1={y(21)} x2={x(30)} y2={y(30)} />;
+          })}
+        </svg>
+        {ORBIT.map((p, i) => {
+          const angle = (i / ORBIT.length) * 2 * Math.PI - Math.PI / 2;
+          return (
+            <span
+              key={p.name}
+              className={styles.orbitItem}
+              style={{
+                left: `${50 + 41 * Math.cos(angle)}%`,
+                top: `${50 + 41 * Math.sin(angle)}%`,
+              }}
+            >
+              <img src={p.src} alt={p.name} title={p.name} />
+            </span>
+          );
+        })}
+      </div>
+      <img src="/img/logo.svg" alt="PostgreJS" className={styles.orbitCenter} />
+    </div>
+  );
+}
+
 const PILLARS = [
   {
     icon: <img src="/img/clock.svg" alt="" className={styles.pillarIconImg} />,
@@ -100,10 +144,10 @@ const PILLARS = [
       'Cursors, prepared statements, LISTEN/NOTIFY, COPY streams, large objects, logical replication, multi-host failover, two-phase commit — all built in, not scattered across a half-dozen add-on packages.',
   },
   {
-    icon: <img src="/img/binary.svg" alt="" className={styles.pillarIconImg} />,
-    title: 'Binary by default.',
+    icon: <PlatformOrbit />,
+    title: 'Rich platform support.',
     description:
-      'The only one of the three that speaks binary both ways — encoding parameters and decoding results — for every supported type, with per-column control when you still want text.',
+      'Node.js, Bun, Cloudflare Workers and web browsers — one package and the same API on each, with no native bindings to build.',
   },
 ];
 
@@ -249,6 +293,20 @@ const RUNTIMES = [
     href: '/docs/guides/cloudflare-workers',
     description: 'With nodejs_compat — TLS through the runtime’s own socket, or Hyperdrive for everything else.',
     logo: <img src="/img/cloudflare-logo.svg" alt="Cloudflare Workers" className={styles.integrationLogo} />,
+  },
+  {
+    name: 'Web Browser',
+    href: '/docs/guides/browsers',
+    description: 'The same client, now in the browser: query PostgreSQL right from your web app.',
+    logo: (
+      <div className={styles.avatarGroup}>
+        {['Chrome', 'Firefox', 'Safari', 'Edge'].map(b => (
+          <span key={b} className={styles.avatar}>
+            <img src={`/img/browser-${b.toLowerCase()}.svg`} alt={b} title={b} />
+          </span>
+        ))}
+      </div>
+    ),
   },
 ];
 

@@ -23,6 +23,7 @@ single connection to pooling, cursors, COPY streams, logical replication and two
 - **Bulk import/export** — `COPY TO STDOUT` / `COPY FROM STDIN` as Node streams, with backpressure.
 - **Query pipelining** — opt-in per call, so a burst of pooled queries isn't capped by pool size.
 - **`sql` template tag** for composable, parameterized SQL.
+- **Browsers** through a WebSocket relay: a `ws://` or `wss://` host and a `browser` build picked by bundlers.
 - **Multi-host connections** with `targetSessionAttrs` failover across a cluster.
 - **Large objects** — file-like access to binary data stored outside the row.
 - **Logical replication** — consume `pgoutput` changes as an async iterable.

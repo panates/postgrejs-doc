@@ -23,7 +23,7 @@ console.log(result.rows);      // [{ id: 1, given_name: 'Wynne', ... }]
 console.log(result.rowsAffected);
 ```
 
-The result is a [`QueryResult`](../api/interfaces/query-result.md) — it extends [`CommandResult`](../api/interfaces/command-result.md) (`command`, `fields`, `rows`, `rowType`, `executeTime`, `rowsAffected`, `suspended`) and adds an optional `cursor`, present only when `options.cursor` is `true`.
+The result is a [`QueryResult`](../api/interfaces/query-result.md) — it extends [`CommandResult`](../api/interfaces/command-result.md) (`command`, `fields`, `rows`, `rowType`, `executeTime`, `rowsAffected`, `rowCount`, `suspended`) and adds an optional `cursor`, present only when `options.cursor` is `true`.
 
 ## Parameters
 
