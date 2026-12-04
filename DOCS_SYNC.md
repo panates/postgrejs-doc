@@ -49,11 +49,15 @@ To preview unreleased TSDoc, point TypeDoc at the driver's source instead of the
 API_REFERENCE_TSCONFIG=<postgrejs>/packages/postgrejs/tsconfig.json pnpm start`. Built from source,
 the reference also lists functions that are exported from `src/index.ts` but meant to be internal.
 
-Layout choices, all in `docusaurus.config.ts`, `typedoc/member-order.mjs` and the end of
-`src/css/custom.css`: parameters, properties and enum members as HTML tables (no Inherited/Overrides
+Layout choices come from the shared `@panates/typedoc-config` package: `typedocOptions()` in
+`docusaurus.config.ts` and its `docusaurus.css` in `customCss`. Only the entry point and tsconfig are
+set here. Parameters, properties and enum members render as HTML tables (no Inherited/Overrides
 columns), each signature in a code block, no source lines. In every group, deprecated members come
 after ordinary ones and symbol-keyed ones (`[asyncDispose]`) last. Deprecated pages sit at the end of
-their sidebar folder, with a warning icon and a "Deprecated" hover hint.
+their sidebar folder, with a warning icon and a "Deprecated" hover hint. A layout change goes into
+that package (panates/node-repo-presets), not into this repository. The package also turns on
+TypeDoc's `notExported`/`invalidLink` validation, so the flagged build warns about types the public
+API names but `postgrejs` does not export.
 
 **Style note for future syncs:** avoid an "X of Y total" framing for what postgrejs *doesn't* do
 (e.g. "125 of 172 OIDs registered, 47 aren't, here's why each can't be") — it reads as an apology

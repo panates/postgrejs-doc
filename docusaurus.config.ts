@@ -2,6 +2,7 @@ import { themes as prismThemes } from 'prism-react-renderer';
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import remarkGfm from 'remark-gfm';
+import { typedocOptions } from '@panates/typedoc-config';
 
 const config: Config = {
   title: 'PostgreJS',
@@ -36,28 +37,10 @@ const config: Config = {
       ? [
           [
             'docusaurus-plugin-typedoc',
-            {
+            typedocOptions({
               entryPoints: [process.env.API_REFERENCE_ENTRY ?? './node_modules/postgrejs/index.d.ts'],
               tsconfig: process.env.API_REFERENCE_TSCONFIG ?? './tsconfig.typedoc.json',
-              out: './docs/reference',
-              readme: 'none',
-              plugin: ['./typedoc/member-order.mjs'],
-              excludePrivate: true,
-              excludeProtected: true,
-              excludeInternal: true,
-              skipErrorChecking: true,
-              sanitizeComments: true,
-              disableSources: true,
-              useCodeBlocks: true,
-              parametersFormat: 'htmlTable',
-              interfacePropertiesFormat: 'htmlTable',
-              classPropertiesFormat: 'htmlTable',
-              enumMembersFormat: 'htmlTable',
-              typeDeclarationFormat: 'htmlTable',
-              tableColumnSettings: {hideInherited: true, hideOverrides: true, leftAlignHeaders: true},
-              pageTitleTemplates: {index: 'API Reference', member: '{name}'},
-              sidebar: {pretty: true},
-            },
+            }),
           ] as [string, Record<string, unknown>],
         ]
       : []),
@@ -94,7 +77,7 @@ const config: Config = {
             process.env.API_REFERENCE === 'typedoc' ? [] : ['reference/**'],
         },
         theme: {
-          customCss: './src/css/custom.css',
+          customCss: ['./src/css/custom.css', require.resolve('@panates/typedoc-config/docusaurus.css')],
         },
       } satisfies Preset.Options,
     ],
