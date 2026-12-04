@@ -36,8 +36,12 @@
     "@docusaurus/tsconfig": "^3.10.2",
     "@docusaurus/types": "^3.10.2",
     "@types/react": "^19.3.3",
+    "docusaurus-plugin-typedoc": "^1.4.3",
+    "postgrejs": "3.17.1",
+    "typedoc": "^0.28.20",
+    "typedoc-plugin-markdown": "^4.14.1",
     "typescript": "6.0.3",
-    "wrangler": "^4.170.0"
+    "wrangler": "^4.171.0"
   },
   "browserslist": {
     "production": [
