@@ -29,7 +29,7 @@ await connection.query(sql`select * from t ${filter} order by id`);
 
 Returns: `QueryRequest`
 
-Quotes a table, column or schema name for use inside a `sql` template, the way PostgreSQL's own `quote_ident()` does. Values become parameters, but names cannot: `$1` is always a value, so `` sql`select ${col} from t` `` selects the string, not the column. This writes the name into the statement instead.
+Quotes a table, column or schema name for use inside a `sql` template, the way PostgreSQL's own `quote_ident()` does. Values become parameters, but names cannot: `$1` is always a value, so `` sql`select ${col} from t` `` selects the string, not the column. This writes the name into the statement instead. Throws if `name` contains a NUL (`\0`) byte.
 
 ```ts
 await connection.query(sql`select ${sql.ident(col)} from ${sql.ident(table)}`);
@@ -44,7 +44,7 @@ await connection.query(sql`select ${sql.ident(col)} from ${sql.ident(table)}`);
 
 Returns: `QueryRequest`
 
-Builds the column list and `VALUES` clause of an `INSERT` from an object.
+Builds the column list and `VALUES` clause of an `INSERT` from an object. Throws a `TypeError` when there are no rows or no columns.
 
 ```ts
 await connection.query(sql`insert into users ${sql.values(user)}`);
@@ -60,7 +60,7 @@ await connection.query(sql`insert into users ${sql.values(user)}`);
 
 Returns: `QueryRequest`
 
-Builds the assignment list of an `UPDATE` from an object.
+Builds the assignment list of an `UPDATE` from an object. Throws a `TypeError` when there are no columns.
 
 ```ts
 await connection.query(

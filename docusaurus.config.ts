@@ -29,6 +29,38 @@ const config: Config = {
         logLevel: 'normal',
       },
     ],
+    // The generated API reference. Off until the release that carries the
+    // completed TSDoc: run `API_REFERENCE=typedoc pnpm build` (or `start`) to
+    // preview it. See DOCS_SYNC.md "TypeDoc API reference".
+    ...(process.env.API_REFERENCE === 'typedoc'
+      ? [
+          [
+            'docusaurus-plugin-typedoc',
+            {
+              entryPoints: [process.env.API_REFERENCE_ENTRY ?? './node_modules/postgrejs/index.d.ts'],
+              tsconfig: process.env.API_REFERENCE_TSCONFIG ?? './tsconfig.typedoc.json',
+              out: './docs/reference',
+              readme: 'none',
+              plugin: ['./typedoc/member-order.mjs'],
+              excludePrivate: true,
+              excludeProtected: true,
+              excludeInternal: true,
+              skipErrorChecking: true,
+              sanitizeComments: true,
+              disableSources: true,
+              useCodeBlocks: true,
+              parametersFormat: 'htmlTable',
+              interfacePropertiesFormat: 'htmlTable',
+              classPropertiesFormat: 'htmlTable',
+              enumMembersFormat: 'htmlTable',
+              typeDeclarationFormat: 'htmlTable',
+              tableColumnSettings: {hideInherited: true, hideOverrides: true, leftAlignHeaders: true},
+              pageTitleTemplates: {index: 'API Reference', member: '{name}'},
+              sidebar: {pretty: true},
+            },
+          ] as [string, Record<string, unknown>],
+        ]
+      : []),
   ],
 
   onBrokenLinks: 'throw',
@@ -57,6 +89,9 @@ const config: Config = {
         docs: {
           sidebarPath: './sidebars.ts',
           remarkPlugins: [remarkGfm],
+          // Left over from an `API_REFERENCE=typedoc` run; kept out of the plain build.
+          exclude:
+            process.env.API_REFERENCE === 'typedoc' ? [] : ['reference/**'],
         },
         theme: {
           customCss: './src/css/custom.css',

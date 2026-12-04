@@ -31,7 +31,7 @@ stands for, so those are unaffected.
 
 `new Interval(fields?: IntervalFields)`
 
-Every field is optional and left `undefined` (not defaulted to `0`) unless given:
+Every field is optional and left `undefined` (not defaulted to `0`) unless given a non-zero value, so `new Interval({ days: 0 })` leaves `days` undefined too:
 
 | Key | Type |
 |:---|:---|
@@ -59,8 +59,10 @@ A negative interval carries the sign on each field that has one, the way the ser
 |:---|:---|:---|
 | `toString()` | `string` | As PostgreSQL prints it under the default `IntervalStyle` — casts back through `::interval` and reads the way the value does in `psql` |
 | `toPostgres()` | `string` | Same as `toString()` — the `pg`-convention name for "write yourself back" |
-| `toJSON()` | `object` | The fields actually present, e.g. `{"days":1,"hours":2}` |
 | `toISOString()` | `string` | The interval as an ISO 8601 duration (`P1Y2M3DT4H5M6S`); signs only the components that carry one, so `-1 day -2 hours` is `P0Y0M-1DT-2H0M0S`, not `-0M-0S` |
 | `Interval.fromParts(microseconds, days, months)` | `Interval` | Static. Builds one from the three quantities the wire format carries |
+
+There is no `toJSON()`. `JSON.stringify()` gives only the fields actually present
+(`{"days":1,"hours":2}`) because an absent field is not an own property of the instance at all.
 
 See [Data Types & Type Mapping](../../querying/data-types.md#interval) for the full guide.

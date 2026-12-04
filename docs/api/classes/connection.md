@@ -108,14 +108,15 @@ import { Connection } from 'postgrejs';
 Executes single or multiple SQL scripts
 using the [Simple Query](https://www.postgresql.org/docs/current/protocol-flow.html#id-1.10.5.7.4) protocol.
 
-`execute(sql: string, options?: ScriptExecuteOptions): Promise<ScriptResult>`
+`execute(sql: string | QueryRequest, options?: ScriptExecuteOptions): Promise<ScriptResult>`
 
 | Argument | Type                                                           | Default | Description                        |
 |----------|------------------------------------------------------------------|---------|---------------------------------------|
-| sql      | `string`                                                          |         | SQL script that will be executed      |
+| sql      | `string` \| [`QueryRequest`](../functions/sql-tag.md#queryrequest) |         | SQL script that will be executed, or a statement built with the `sql` tag. A tagged statement has its parameters written into the text as literals (see [`stringify()`](../functions/sql-tag.md#stringifyoptions)), since the Simple Query protocol carries no separate parameters |
 | options  | [ScriptExecuteOptions](../interfaces/script-execute-options.md)  |         | Execute options                       |
 
 - Returns [ScriptResult](../interfaces/script-result.md)
+- Throws `TypeError` if a value in a tagged statement has no text encoding to write it as a literal; `query()` can send it as a parameter instead
 
 ```ts
 import { Connection } from 'postgrejs';
@@ -167,7 +168,7 @@ Runs several different statements in one round trip: every Parse/Bind/Describe/E
 
 | Argument | Type                                                    | Default | Description                                                          |
 |----------|-----------------------------------------------------------|---------|--------------------------------------------------------------------------|
-| requests | `(string \| QueryRequest \| PipelineRequest)[]`            |         | Statements to run, as `sql` tag output, plain SQL strings, or `{ sql, params, paramTypes }` objects |
+| requests | `(string \| QueryRequest \| PipelineRequest)[]`            |         | Statements to run, as `sql` tag output, plain SQL strings, or `{ sql, params, paramTypes }` objects. In 3.17.1 `paramTypes` is ignored: only `sql` and `params` reach the server. In the next release (after 3.17.1), each statement's `paramTypes` is sent, declaring its parameter OIDs as `query()`'s option of the same name does |
 | options  | [QueryOptions](../interfaces/query-options.md)             |         | Applied to every statement — minus `fetchCount` and `cursor`, which a pipeline cannot honor |
 
 - Returns `Promise<`[`QueryResult`](../interfaces/query-result.md)`[]>` — one entry per statement, in submission order
@@ -376,7 +377,7 @@ for the full explanation.
 | Argument | Type | Default | Description |
 |----------|------|---------|--------------|
 | fn       | `(connection: this) => Promise<T>` |  | Run inside the transaction (or a savepoint, if nested). Receives this same connection. |
-| options  | `TransactionOptions` |  | Isolation level, read-only, deferrable — see [Transaction Modes](../../transactions/transactions-and-savepoints.md#transaction-modes). Throws if `fn` is called while a transaction is already open (nested — modes apply only to the `BEGIN` that opens one) |
+| options  | `TransactionOptions` |  | Isolation level, read-only, deferrable — see [Transaction Modes](../../transactions/transactions-and-savepoints.md#transaction-modes). Throws if given while a transaction is already open (the nested scope is a savepoint; modes apply only to the `BEGIN` that opens a transaction) |
 
 ```ts
 import { Connection } from 'postgrejs';
@@ -407,7 +408,7 @@ for the full explanation and a worked example.
 
 | Argument | Type | Default | Description |
 |----------|------|---------|--------------|
-| options  | `TransactionOptions` |  | Isolation level, read-only, deferrable, taken on the `BEGIN` itself — see [Transaction Modes](../../transactions/transactions-and-savepoints.md#transaction-modes). Throws if given on a nested call (a transaction is already open) |
+| options  | `TransactionOptions` |  | Isolation level, read-only, deferrable, taken on the `BEGIN` itself — see [Transaction Modes](../../transactions/transactions-and-savepoints.md#transaction-modes). Throws if given on a nested call (a transaction opened by `startTransaction()` or `transaction()` is already open). If the open transaction was started some other way, such as `execute('BEGIN')`, the options are ignored without an error and the call only marks a nested level |
 
 ```ts
 import { Connection } from 'postgrejs';
@@ -553,7 +554,7 @@ Registers the connection as a listener on the given `NOTIFY` channel.
 | Argument | Type                    | Default | Description                |
 |----------|--------------------------|---------|---------------------------------|
 | channel  | `string`                 |         | Name of the channel — any name PostgreSQL accepts, up to 63 bytes. Folded to lower case the same way an unquoted `LISTEN`/`NOTIFY` identifier would be, so a mixed-case name matches what the server actually delivers — see [Channel name casing](../../realtime/notifications.md#channel-name-casing) |
-| callback | `NotificationCallback`   |         | Listener callback function       |
+| callback | `NotificationCallback`   |         | Called with each notification on the channel, as `(msg: NotificationMessage) => any`. `NotificationMessage` has `processId` (`number`, backend PID of the session that sent the `NOTIFY`), `channel` (`string`) and `payload` (`string`); see [The `NotificationMessage` shape](../../realtime/notifications.md#the-notificationmessage-shape) |
 
 ```ts
 await connection.listen('my_event', (msg) => {
@@ -664,7 +665,7 @@ Triggered when a notification is received on a channel this connection has `list
 
 | Argument | Type                    | Default | Description                    |
 |----------|--------------------------|---------|----------------------------------|
-| msg      | `NotificationMessage`   |         | Notification message instance    |
+| msg      | `NotificationMessage`   |         | The notification: `processId`, `channel` and `payload`, as described under [`listen()`](#listen) |
 
 ### execute
 

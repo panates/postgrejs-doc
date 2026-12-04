@@ -41,6 +41,8 @@ type CopyRow = any[] | Record<string, any>;
 type CopyRowSource = Iterable<CopyRow> | AsyncIterable<CopyRow> | Readable;
 ```
 
+`postgrejs` does not export `CopyRow` or `CopyRowSource`; the declarations above only describe what the `source` argument of `copyFromRows()` accepts. Pass an array, generator or stream directly, or declare a matching type of your own.
+
 A row is either a positional array (matching `columns`) or an object keyed by column name. The source is pulled from, not pushed to, so a `Readable`/generator far larger than memory streams in: backpressure is the pull loop pausing, not a queue growing.
 
 See [COPY TO / COPY FROM: Binary COPY FROM](../../bulk-data/copy.md#binary-copy-from-loading-js-rows-directly-with-copyfromrows) for the full guide.
