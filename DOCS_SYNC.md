@@ -44,6 +44,17 @@ Switch-over, on that release:
 
 On every later sync, bump the pinned version; the reference then follows the release.
 
+To preview unreleased TSDoc, point TypeDoc at the driver's source instead of the npm package:
+`API_REFERENCE=typedoc API_REFERENCE_ENTRY=<postgrejs>/packages/postgrejs/src/index.ts
+API_REFERENCE_TSCONFIG=<postgrejs>/packages/postgrejs/tsconfig.json pnpm start`. Built from source,
+the reference also lists functions that are exported from `src/index.ts` but meant to be internal.
+
+Layout choices, all in `docusaurus.config.ts`, `typedoc/member-order.mjs` and the end of
+`src/css/custom.css`: parameters, properties and enum members as HTML tables (no Inherited/Overrides
+columns), each signature in a code block, no source lines. In every group, deprecated members come
+after ordinary ones and symbol-keyed ones (`[asyncDispose]`) last. Deprecated pages sit at the end of
+their sidebar folder, with a warning icon and a "Deprecated" hover hint.
+
 **Style note for future syncs:** avoid an "X of Y total" framing for what postgrejs *doesn't* do
 (e.g. "125 of 172 OIDs registered, 47 aren't, here's why each can't be") — it reads as an apology
 rather than a feature list. State coverage as a positive count and let a "here's the feature that
