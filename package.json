@@ -35,6 +35,7 @@
     "@docusaurus/module-type-aliases": "^3.10.2",
     "@docusaurus/tsconfig": "^3.10.2",
     "@docusaurus/types": "^3.10.2",
+    "@panates/typedoc-config": "^1.1.0",
     "@types/react": "^19.3.3",
     "docusaurus-plugin-typedoc": "^1.4.3",
     "postgrejs": "3.17.1",
