@@ -12,7 +12,7 @@ sidebar_position: 3
 
 Returns: `string`
 
-Quotes a string so it can be written into a statement as a literal, doubling embedded single quotes and escaping backslashes (prefixing the literal with `E` when it contains any). Ported from PostgreSQL's own escaping rules. Throws if `str` contains a NUL (`\0`) byte.
+Quotes a string so it can be written into a statement as a literal, doubling embedded single quotes and escaping backslashes (prefixing the literal with ` E`, a space and then `E`, when it contains any: `escapeLiteral('a\\b')` gives ` E'a\\b'`). Ported from PostgreSQL's own escaping rules. Throws if `str` contains a NUL (`\0`) byte.
 
 ```ts
 import { escapeLiteral } from 'postgrejs';

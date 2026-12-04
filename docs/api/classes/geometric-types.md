@@ -7,9 +7,9 @@ sidebar_position: 12
 `point`, `circle`, `box`, `lseg`, `line`, `path` and `polygon` each decode to their own class
 (`Point`, `Circle`, `Box`, `LineSegment`, `Line`, `Path` and `Polygon`) instead of a plain object.
 Every one of them has a `toString()`/`toPostgres()` that prints exactly what PostgreSQL prints, so
-casting the value back through its own type (`::point`, `::box`, ...) round-trips, and a `toJSON()`
-that gives its fields: `JSON.stringify(point)` gives `{"x":1,"y":2}`, and `String(point)` is what
-gives `"(1,2)"`.
+casting the value back through its own type (`::point`, `::box`, ...) round-trips. None of them
+has a `toJSON()`: the fields are plain own properties, so `JSON.stringify(point)` gives
+`{"x":1,"y":2}`, and `String(point)` is what gives `"(1,2)"`.
 
 ```ts
 import { Connection } from 'postgrejs';
@@ -27,8 +27,8 @@ a plain object of those four numbers is otherwise indistinguishable between the 
 is true of `Path` and `Polygon` over a list of points. A plain object matching a type's own shape
 (`{x,y}` for `Point`, `{x,y,radius}` or `{x,y,r}` for `Circle`, `{x1,y1,x2,y2}` for
 `Box`/`LineSegment`, `{a,b,c}` for `Line`) is still accepted as a parameter, for code that built one
-before these classes existed, but only for `Point`/`Circle`/`Line`, since `Box` and `LineSegment`
-share a shape and only the class says which one is meant.
+before these classes existed. A plain `{x1,y1,x2,y2}` always goes out as `box`, since `Box` and
+`LineSegment` share that shape; an `lseg` parameter needs a `LineSegment`.
 
 ## Point
 

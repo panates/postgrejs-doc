@@ -14,4 +14,4 @@ sidebar_position: 9
 
 Returns: `string`
 
-Produces PostgreSQL's curly-brace array literal syntax (e.g. `{"1","2",NULL}`), inferring dimensions from the input array, quoting each element and escaping embedded backslashes/double quotes. Used to encode array values as text for the wire protocol.
+Produces PostgreSQL's curly-brace array literal syntax (e.g. `{1,2,NULL}`), inferring dimensions from the input array. A `null`/`undefined` element is written as `NULL`, and a number or `bigint` whose text is plain digits is written bare; every other element is double-quoted, escaping embedded backslashes/double quotes. Used to encode array values as text for the wire protocol.

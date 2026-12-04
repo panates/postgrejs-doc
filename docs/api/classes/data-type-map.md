@@ -62,6 +62,7 @@ Guesses the PostgreSQL type OID for a plain JS value, by checking registered typ
 | value    | `any` |         | Value to determine a type for |
 
 - Returns an `OID`, or `DataTypeOIDs.unknown` if `value` is `null`/`undefined` or no registered type matches
+- Throws a `TypeError` when `value` is an instance of a class that cannot be typed by its shape and carries no OID, such as a [Range](./range.md#naming-the-type-oid-and-bindparam) built without one
 
 ## GlobalTypeMap
 

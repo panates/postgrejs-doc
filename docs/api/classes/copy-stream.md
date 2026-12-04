@@ -21,6 +21,8 @@ The stream must be consumed or destroyed: until the copy finishes the connection
 | overallFormat | `DataFormat`    | false    | Format of the copy as a whole, from the server's `CopyOutResponse`                |
 | columnFormats | `DataFormat[]`  | false    | Per-column formats, from the server's `CopyOutResponse`                           |
 | rowCount      | `number`        | false    | Rows the server reported for the copy. Set before `'end'` is emitted               |
+| bytes         | `number`        | false    | Bytes of `CopyData` received from the server, including any discarded after the stream was destroyed |
+| aborted       | `boolean`       | false    | `true` once the consumer destroyed the stream before the copy finished. The server still completes the copy; what it sends from then on is discarded |
 
 ### Methods
 
@@ -56,12 +58,15 @@ Extends: [`stream.Writable`](https://nodejs.org/api/stream.html#class-streamwrit
 | Key      | Type     | Readonly | Description                                              |
 |----------|----------|----------|----------------------------------------------------------------|
 | rowCount | `number` | false    | Rows the server accepted. Set before `'finish'` is emitted        |
+| bytes    | `number` | false    | Bytes of `CopyData` sent to the server                            |
 
 ### Methods
 
 #### waitStarted()
 
-Resolves once the server is ready for data (i.e. sent `CopyInResponse`); rejects if it never asks for any.
+Resolves once the server is ready for data (i.e. sent `CopyInResponse`); rejects if it never asks for any. [Connection.copyFrom()](./connection.md#copyfrom) already waits for this before it returns the stream, so there is no need to call it on the returned stream.
+
+In 3.17.1, a call on the stream `copyFrom()` returned never resolves, because the `CopyInResponse` it waits for has already been handled: awaiting it before writing hangs. An unawaited call rejects with "Copy ended before it started" when the copy ends, and the stream then never emits `'finish'`, so a `pipeline()` over it does not resolve. Do not call it in 3.17.1. In the next release (after 3.17.1), a call after the copy has started resolves at once.
 
 `waitStarted(): Promise<void>`
 

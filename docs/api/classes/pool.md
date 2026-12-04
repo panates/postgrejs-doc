@@ -66,7 +66,7 @@ try {
 
 ### release()
 
-Releases an acquired connection back to the pool. Equivalent to calling `connection.close()` on a pooled connection.
+Releases an acquired connection back to the pool. Unlike `connection.close()`, it does not roll back a transaction left open on the connection or drop its `LISTEN` subscriptions first; prefer `connection.close()` unless the connection is known to be clean.
 
 `release(connection: Connection): Promise<void>`
 
@@ -92,12 +92,12 @@ await pool.close();
 
 Acquires a connection, executes a script on it using the Simple Query protocol, and releases the connection.
 
-`execute(sql: string, options?: PoolScriptExecuteOptions): Promise<ScriptResult>`
+`execute(sql: string | QueryRequest, options?: PoolScriptExecuteOptions): Promise<ScriptResult>`
 
 | Argument | Type                                                              | Default | Description                    |
 |----------|------------------------------------------------------------------|---------|-------------------------------------|
-| sql      | `string`                                                          |         | SQL script that will be executed     |
-| options  | `PoolScriptExecuteOptions`                                        |         | [ScriptExecuteOptions](../interfaces/script-execute-options.md) plus `pipeline` |
+| sql      | `string` \| [`QueryRequest`](../functions/sql-tag.md#queryrequest) |         | SQL script that will be executed, or a statement built with the `sql` tag (its values are written in as literals by [`stringify()`](../functions/sql-tag.md#stringifyoptions)) |
+| options  | `PoolScriptExecuteOptions`                                        |         | Same as [ScriptExecuteOptions](../interfaces/script-execute-options.md) |
 
 - Returns [ScriptResult](../interfaces/script-result.md)
 
@@ -105,12 +105,12 @@ Acquires a connection, executes a script on it using the Simple Query protocol, 
 
 Acquires a connection, runs a query on it using the Extended Query protocol, and releases the connection (unless `cursor: true` is set, in which case the connection is held until the returned `Cursor` is closed).
 
-`query(sql: string, options?: PoolQueryOptions): Promise<QueryResult>`
+`query(sql: string | QueryRequest, options?: PoolQueryOptions): Promise<QueryResult>`
 
 | Argument | Type                | Default | Description                    |
 |----------|----------------------|---------|-------------------------------------|
-| sql      | `string`             |         | SQL script that will be executed     |
-| options  | `PoolQueryOptions`   |         | [QueryOptions](../interfaces/query-options.md) plus `pipeline` |
+| sql      | `string` \| [`QueryRequest`](../functions/sql-tag.md#queryrequest) |         | SQL script that will be executed, or a statement built with the `sql` tag, which carries its own parameters. Passing `params` in `options` as well throws a `TypeError` |
+| options  | `PoolQueryOptions`   |         | Same as [QueryOptions](../interfaces/query-options.md) |
 
 - Returns [QueryResult](../interfaces/query-result.md)
 
@@ -124,11 +124,11 @@ const result = await pool.query('select * from my_table where id=$1', {
 console.log(result.rows);
 ```
 
-`PoolQueryOptions` and `PoolScriptExecuteOptions` add one option on top of the connection-level options:
+`PoolQueryOptions` and `PoolScriptExecuteOptions` are plain aliases of `QueryOptions` and `ScriptExecuteOptions`. The `pipeline` option below belongs to those connection-level types; on a pool it also decides which connection the call runs on. The older `PoolPipelineOptions` type (`Pick<QueryOptions, 'pipeline'>`) is deprecated.
 
 | Property | Type      | Default | Description                                                                                                                                                                     |
 |----------|-----------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| pipeline | `boolean` | `false` | When `true`, lets this one-shot call share an in-flight pooled connection with other pipelined calls instead of acquiring one exclusively — subject to the pool's `pipelineMaxQueries`/`pipelineMaxConnections`. Ignored for statements that start a transaction or a `COPY`, and for `query()` when `cursor: true` is set. |
+| pipeline | `boolean` | the pool's own `pipeline` setting (`false` when the pool config leaves it unset) | When `true`, lets this one-shot call share an in-flight pooled connection with other pipelined calls instead of acquiring one exclusively, subject to the pool's `pipelineMaxQueries`/`pipelineMaxConnections`. Ignored for statements that start a transaction or a `COPY`, for a call that passes a `signal` (`AbortSignal`), when `autoCommit` is `false` on the call or on the pool, and for `query()` when `cursor: true` is set. |
 
 ### transaction()
 

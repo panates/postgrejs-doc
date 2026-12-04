@@ -30,7 +30,7 @@ pool.on('error', err => {
 |:---|:---|:---|:---|
 | message | `string` | false | Always `"Connection terminated unexpectedly"`. The text is deliberately generic and matches what other drivers report for the same event, so code branching on the message keeps working. What happened to *this* connection is in the other fields |
 | code | `string` | true | Always `'08006'` (`connection_failure`), a SQLSTATE-shaped value synthesized here. The server itself never sends it, since it cannot report its own connection going away. Lets a listener branch without `instanceof`, which fails across duplicated copies of the package |
-| processID | `number` | false | The backend's process id, as it was before the connection reset |
+| processID | `number` | true | The backend's process id, as it was before the connection reset |
 | cause | `unknown` | false | The underlying socket error, when there was one — a clean FIN leaves none |
 
 ## Telling it apart from an ordinary disconnect

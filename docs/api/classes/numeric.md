@@ -37,7 +37,7 @@ r.rows[0][0].toNumber();         // 12345678901234568 - lossy, on purpose
 |:---|:---|:---|
 | `toString()` | `string` | The exact decimal; casts back through `::numeric` |
 | `toPostgres()` | `string` | Same as `toString()` — the `pg`-convention name for "write yourself back" |
-| `toJSON()` | `string` | Same as `toString()`. Unlike the other value classes, `Numeric` wraps a single decimal, so its JSON value is that string, not `{"value":"..."}` |
+| `toJSON()` | `string` | Same as `toString()`, so its JSON value is that string, not `{"value":"..."}`. It is the only value class with a `toJSON()`; the others serialize through their plain fields |
 | `toNumber()` | `number` | The value as a double — lossy, which is the point of this class |
 
 There is deliberately no `valueOf()`. `Numeric` implements `Symbol.toPrimitive`, returning the
@@ -45,6 +45,10 @@ exact text for every hint, so `String(n)`/`` `${n}` `` are lossless, and `n + 1`
 rather than silently rounding through an implicit number coercion. Reach for `toNumber()` when a
 lossy double is actually what's wanted.
 
-`Numeric` is a class rather than a bare string so it can be told apart from one: `determine()`
-types a bare string as `varchar`, which PostgreSQL then refuses to store in a `numeric` column. A
-`Numeric` round-trips as a parameter the same way it decoded.
+`Numeric` is a class rather than a bare string so the value keeps saying what it is. A bare string
+parameter does reach a `numeric` column: it goes out with no declared type and the server resolves
+it from the column (see [Strings, Dates, and numeric arrays go out unspecified](../../querying/query-parameters.md#strings-dates-and-numeric-arrays-go-out-unspecified)).
+That only works where there is a column to resolve it from, though: `determine()` answers `varchar`
+for a bare string, an inlined literal is written with no cast, and a decoded string is
+indistinguishable from text. A `Numeric` carries the type with the digits, and round-trips as a
+parameter the same way it decoded.

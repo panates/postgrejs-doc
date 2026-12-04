@@ -121,6 +121,8 @@ Returns a Node.js `Writable` that writes from the current position onwards.
 
 Closes the descriptor, and commits the transaction if this object started it (see the note above). Safe to call more than once.
 
+After `close()`, `read()`, `write()`, `seek()`, `tell()`, `size()` and `truncate()` throw `Error('Large object <oid> is already closed')`, and a stream from `readable()` or `writable()` fails with the same error.
+
 `close(): Promise<void>`
 
 ## LargeObjectMode
@@ -139,4 +141,4 @@ Options for `readable()`/`writable()`.
 
 | Property  | Type     | Default | Description                                                                                    |
 |-----------|----------|---------|--------------------------------------------------------------------------------------------------|
-| chunkSize | `number` | `65536` | Bytes per round trip. Each chunk is its own `loread`/`lowrite` call, trading memory for query count |
+| chunkSize | `number` | `65536` | Chunk size in bytes. For `readable()`, each chunk is its own `loread` call of this size, trading memory for query count. For `writable()` it is only the stream's `highWaterMark`: each chunk written to the stream is sent as one `lowrite` at the size it arrived, neither split nor merged |

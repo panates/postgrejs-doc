@@ -53,7 +53,10 @@ was asked.
 | `Range.empty<T>(oid?)` | `Range<T>` | Static. The empty range |
 | `toString()` | `string` | As PostgreSQL prints it — casts back through the range's own type |
 | `toPostgres()` | `string` | Same as `toString()` — the `pg`-convention name for "write yourself back" |
-| `toJSON()` | `object` | `{ lower, upper, lowerInclusive, upperInclusive, isEmpty }` |
+
+There is no `toJSON()`. `JSON.stringify()` gives `{ lower, upper, lowerInclusive, upperInclusive, isEmpty }`
+because those are the plain own properties; the type OID a decoded `Range` carries is stored as a
+non-enumerable symbol, so it does not appear.
 
 ## Naming the type: `oid` and `BindParam`
 
