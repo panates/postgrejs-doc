@@ -108,21 +108,23 @@ const config: Config = {
           className: 'navbar-item-docs',
         },
         {
-          label: 'Code Wiki',
-          position: 'left',
-          href: 'https://codewiki.google/github.com/panates/postgrejs',
-        },
-        {
           label: 'v3.17.0',
           position: 'right',
           href: 'https://www.npmjs.com/package/postgrejs',
           className: 'navbar-version-badge',
         },
         {
+          'aria-label': 'Code Wiki',
+          title: 'Code Wiki',
+          position: 'right',
+          href: 'https://codewiki.google/github.com/panates/postgrejs',
+          className: 'header--icon-link header--code-wiki-link',
+        },
+        {
           'aria-label': 'GitHub repository',
           position: 'right',
           href: 'https://github.com/panates/postgrejs',
-          className: "header--github-link"
+          className: 'header--icon-link header--github-link'
         },
       ],
     },

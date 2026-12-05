@@ -98,7 +98,7 @@
   text-decoration: none;
 }
 
-.header--github-link {
+.header--icon-link {
   width: 32px;
   height: 32px;
   padding: 6px;
@@ -107,19 +107,32 @@
   transition: background var(--ifm-transition-fast);
 }
 
-.header--github-link:hover {
+.header--icon-link:hover {
   background: var(--ifm-color-emphasis-200);
 }
 
-.header--github-link:before {
+.header--icon-link:before {
   content: '';
   height: 100%;
   display: block;
-  background: url('/img/github.svg') no-repeat;
+  background: no-repeat center / contain;
+}
+
+/* External links get Docusaurus's "opens in new tab" arrow; an icon button has no room for it. */
+.header--icon-link svg {
+  display: none;
+}
+
+.header--github-link:before {
+  background-image: url('/img/github.svg');
 }
 
 html[data-theme='dark'] .header--github-link:before {
-  background: url('/img/github-white.svg') no-repeat;
+  background-image: url('/img/github-white.svg');
+}
+
+.header--code-wiki-link:before {
+  background-image: url('/img/code-wiki.svg');
 }
 
 /* ─── Search bar & modal ────────────────────────────────────────────────────── */
