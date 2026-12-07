@@ -18,7 +18,7 @@ yourself. Plain `connection.query()`/`execute()` calls also get this benefit *au
 
 ## Preparing a Statement
 
-Call `connection.prepare(sql, options?)` to get a [PreparedStatement](../api/classes/prepared-statement.md)
+Call `connection.prepare(sql, options?)` to get a [PreparedStatement](../reference/classes/PreparedStatement.md)
 instance:
 
 ```ts
@@ -40,7 +40,7 @@ statement is valid.
 
 By default, PostgreSQL infers each parameter's type from how it is used in the
 SQL text. You can override this by passing `paramTypes` in a
-[StatementPrepareOptions](../api/interfaces/statement-prepare-options.md) object:
+[StatementPrepareOptions](../reference/interfaces/StatementPrepareOptions.md) object:
 
 | Key | Type | Default | Description |
 |:---|:---|:---|:---|
@@ -75,9 +75,9 @@ try {
 }
 ```
 
-`execute()` accepts the same [QueryOptions](../api/interfaces/query-options.md) as
+`execute()` accepts the same [QueryOptions](../reference/interfaces/QueryOptions.md) as
 `connection.query()` — `params`, `objectRows`, `columnFormat`, `cursor`, `signal`,
-and so on. See [API: PreparedStatement](../api/classes/prepared-statement.md) for
+and so on. See [API: PreparedStatement](../reference/classes/PreparedStatement.md) for
 the full method signature.
 
 ## Batch Execution
@@ -114,7 +114,7 @@ That single `Sync` has three consequences, and they're why this is a separate me
 - **One shared transaction.** Unless an explicit transaction is already open, the whole batch commits or
   rolls back together — unlike a loop of `execute()` calls, where each one commits on its own.
 - **A failing set stops the rest.** PostgreSQL discards everything between an error and the `Sync`, so sets
-  after a rejected one never run. The thrown [`DatabaseError`](../api/classes/database-error.md) gains
+  after a rejected one never run. The thrown [`DatabaseError`](../reference/classes/DatabaseError.md) gains
   `failedIndex` (which set was rejected) and `batchResults` (the sets that had already completed):
 
   ```ts
@@ -141,8 +141,8 @@ For a bulk `INSERT` specifically, [`connection.copyFrom()`](../bulk-data/copy.md
 `UPDATE ... FROM (VALUES ...)` beats `executeBatch()` for bulk updates of one shape — at the cost of
 PostgreSQL's 65535-parameter ceiling. `executeBatch()` is the general answer when neither of those fits.
 
-See [API: PreparedStatement.executeBatch()](../api/classes/prepared-statement.md#executebatch) and
-[BatchResult](../api/interfaces/batch-result.md) for the full reference.
+See [API: PreparedStatement.executeBatch()](../reference/classes/PreparedStatement.md#executebatch) and
+[BatchResult](../reference/interfaces/BatchResult.md) for the full reference.
 
 ## Reference Counting
 
@@ -151,7 +151,7 @@ immediately — it decrements an internal reference count and only sends the
 server-side `Close` once that count reaches zero.
 
 The count starts at 1 when `prepare()` succeeds, and is bumped by one more each
-time `execute({ cursor: true })` opens a [Cursor](../api/classes/cursor.md) against
+time `execute({ cursor: true })` opens a [Cursor](../reference/classes/Cursor.md) against
 that statement — a cursor keeps the statement's column description alive while
 rows are still being fetched. Closing the cursor (or exhausting it) drops the
 count back down; closing the statement itself drops it too. Only when every
@@ -212,5 +212,5 @@ async function bulkInsert(connection: Connection, rows: [number, string][]) {
 
 See [Resource Management](../reliability/resource-management.md) for the broader pattern
 across `Connection`, `Cursor`, and other disposable resources, and
-[API: PreparedStatement](../api/classes/prepared-statement.md) for the full
+[API: PreparedStatement](../reference/classes/PreparedStatement.md) for the full
 reference.

@@ -76,7 +76,7 @@ const db = knex({
 (see [Multi-host](../connecting/multi-host.md)). `schema`, `timezone`, `keepAlive`,
 `sslNegotiation`, `preparedStatementCacheSize` and `asyncErrorHandling` are available in the same
 place — everything a PostgreJS
-[`Connection`](../api/interfaces/database-connection-params.md) takes.
+[`Connection`](../reference/interfaces/DatabaseConnectionParams.md) takes.
 
 Knex's own version check costs nothing here. PostgreSQL sends `server_version` as a startup
 parameter and `postgrejs` keeps it, where Knex's `pg` client spends a round trip on
@@ -85,7 +85,7 @@ parameter and `postgrejs` keeps it, where Knex's `pg` client spends a round trip
 ### A pool your application already owns
 
 Knex pools connections itself, with tarn, and that is the default. If a `postgrejs`
-[`Pool`](../api/classes/pool.md) already exists in the process, hand Knex that instead:
+[`Pool`](../reference/classes/Pool.md) already exists in the process, hand Knex that instead:
 
 ```ts
 import { Pool } from 'postgrejs';
@@ -160,7 +160,7 @@ knex({
 | `normalizeErrors` | `true` | Strips the caret diagram from an error's `message` and reports `position` as a string |
 | `rollbackOnError` | `false` | PostgreSQL's own rule: a failed statement aborts the transaction |
 | `prepare` | connection's own | `false` turns off the per-connection prepared statement cache |
-| `typeMap` | `GlobalTypeMap` | A [`DataTypeMap`](../api/classes/data-type-map.md), to change how one type is decoded |
+| `typeMap` | `GlobalTypeMap` | A [`DataTypeMap`](../reference/classes/DataTypeMap.md), to change how one type is decoded |
 | `fetchAsString` | | Further OIDs to have the server render as text |
 
 Three are worth a sentence beyond the table.
@@ -234,11 +234,11 @@ into a string. `postgrejs` keeps the value:
 | Column | Knex + `pg` | `knex-postgrejs` |
 |:---|:---|:---|
 | `int8`, so `count` and `sum` | `'15'` | `15`, and a `BigInt` past 2^53 |
-| `numeric` | `'12.34'` | `12.34`, and a [`Numeric`](../api/classes/numeric.md) when precision asks |
+| `numeric` | `'12.34'` | `12.34`, and a [`Numeric`](../reference/classes/Numeric.md) when precision asks |
 | `money` | `'$12.34'` | `12.34` |
-| `int4range` and the rest of the family | `'[1,5)'` | a [`Range`](../api/classes/range.md) |
+| `int4range` and the rest of the family | `'[1,5)'` | a [`Range`](../reference/classes/Range.md) |
 | `point`, `circle` | plain objects | `Point`, `Circle` — same fields |
-| `interval` | `PostgresInterval` | an [`Interval`](../api/classes/interval.md) — same seven fields |
+| `interval` | `PostgresInterval` | an [`Interval`](../reference/classes/Interval.md) — same seven fields |
 
 `date`, `timestamptz`, `bytea`, `json`, `jsonb`, the array types and everything else are unchanged.
 
@@ -292,7 +292,7 @@ pool: {
 ```
 
 `types` was `pg`'s way of overriding a type parser. The equivalent here is `postgrejs.typeMap`,
-which takes a [`DataTypeMap`](../api/classes/data-type-map.md).
+which takes a [`DataTypeMap`](../reference/classes/DataTypeMap.md).
 
 ### Result objects
 
@@ -310,7 +310,7 @@ does not keep, so they report `null`. Neither reaches this path through Knex's o
 
 ### Errors
 
-Errors are [`DatabaseError`](../api/classes/database-error.md), not `pg`'s, and they are identical
+Errors are [`DatabaseError`](../reference/classes/DatabaseError.md), not `pg`'s, and they are identical
 field for field: `code`, `severity`, `constraint`, `detail`, `table`, `column`, `schema`, `hint`,
 `where`, and `position` as a string. The PostgreSQL `code` (`23505`, `42P01`) is the same and is
 what to match on; `instanceof` against `pg`'s class does not hold.

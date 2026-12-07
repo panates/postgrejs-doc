@@ -101,6 +101,6 @@ async function findOid(proname: string, pronargs: number): Promise<number> {
 }
 ```
 
-See [API: Connection.callFunction()](../api/classes/connection.md#callfunction) for the full
-signature, and [FunctionCallOptions](../api/interfaces/function-call-options.md) /
-[FunctionCallResult](../api/interfaces/function-call-result.md) for the option and result shapes.
+See [API: Connection.callFunction()](../reference/classes/Connection.md#callfunction) for the full
+signature, and [FunctionCallOptions](../reference/interfaces/FunctionCallOptions.md) /
+[FunctionCallResult](../reference/interfaces/FunctionCallResult.md) for the option and result shapes.

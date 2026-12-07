@@ -21,13 +21,13 @@ const result = await connection.query('select * from customers', {
 | --- | --- |
 | `'array'` | Rows as `Row` arrays — the default. |
 | `'object'` | Rows as `<fieldName, value>` objects — same as `objectRows: true`. |
-| a [`RowDecoder`](../api/classes/row-decoder.md) instance | Your own decoding logic, replacing both of the above. |
+| a [`RowDecoder`](../reference/classes/RowDecoder.md) instance | Your own decoding logic, replacing both of the above. |
 
 An explicit `rowDecoder` wins over `objectRows` if both are set. `objectRows` still works exactly as before — it's deprecated only in the sense that `rowDecoder: 'object'` now says the same thing.
 
 ## Writing a custom decoder
 
-Subclass [`RowDecoder`](../api/classes/row-decoder.md) and implement `decode()`, which receives the row's parsers, raw buffer, column count, mapping options, and field metadata — the same inputs the built-in array/object decoders use:
+Subclass [`RowDecoder`](../reference/classes/RowDecoder.md) and implement `decode()`, which receives the row's parsers, raw buffer, column count, mapping options, and field metadata — the same inputs the built-in array/object decoders use:
 
 ```ts
 import { Connection, RowDecoder } from 'postgrejs';
@@ -92,6 +92,6 @@ while ((row = await cursor.next())) {
 
 ## See also
 
-- [`RowDecoder`](../api/classes/row-decoder.md), [`ArrayRowDecoder`, `ObjectRowDecoder`](../api/classes/row-decoder.md) reference
+- [`RowDecoder`](../reference/classes/RowDecoder.md), [`ArrayRowDecoder`, `ObjectRowDecoder`](../reference/classes/RowDecoder.md) reference
 - [Extended Query](./extended-query.md)
 - [Cursors](./cursors.md)

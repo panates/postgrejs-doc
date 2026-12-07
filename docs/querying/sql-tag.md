@@ -103,6 +103,6 @@ rather than silently guess — use `query()` instead for values like that.
 
 ## See also
 
-- [API: `sql` tag](../api/functions/sql-tag.md)
+- [API: `sql` tag](../reference/functions/sql.md)
 - [Query Parameters & Type Casting](./query-parameters.md)
 - [Simple Query](./simple-query.md)

@@ -55,7 +55,7 @@ const MyType: DataType = {
 };
 ```
 
-`decodeBinary`'s own signature changed again since — see the [`DataType`](./api/interfaces/data-type.md) reference for the current `(buf, offset, len, options)` shape and the v3.3.0 breaking change that introduced it.
+`decodeBinary`'s own signature changed again since — see the [`DataType`](reference/interfaces/DataType.md) reference for the current `(buf, offset, len, options)` shape and the v3.3.0 breaking change that introduced it.
 
 ### License change: MIT → BSD-3-Clause
 

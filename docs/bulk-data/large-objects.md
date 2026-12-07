@@ -120,5 +120,5 @@ await lo.close();
 await connection.unlinkLargeObject(oid);
 ```
 
-See [API: LargeObject](../api/classes/large-object.md) for the full class
+See [API: LargeObject](../reference/classes/LargeObject.md) for the full class
 reference.

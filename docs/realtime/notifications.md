@@ -159,5 +159,5 @@ await notifier.query(
 channel name or payload is a parameter, since `NOTIFY` does not accept bind
 parameters for the channel name.
 
-See [API: Connection](../api/classes/connection.md) and
-[API: Pool](../api/classes/pool.md) for full method signatures.
+See [API: Connection](../reference/classes/Connection.md) and
+[API: Pool](../reference/classes/Pool.md) for full method signatures.

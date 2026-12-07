@@ -79,5 +79,5 @@ expected.
 </small>
 
 See [Transactions](./transactions-and-savepoints.md) for ordinary transaction and savepoint
-handling, and [API: Connection](../api/classes/connection.md) for the full
+handling, and [API: Connection](../reference/classes/Connection.md) for the full
 method reference.

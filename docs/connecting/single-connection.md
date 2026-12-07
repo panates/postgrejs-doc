@@ -5,8 +5,8 @@ slug: /guides/single-connection
 
 # Single Connection
 
-A [`Connection`](../api/classes/connection.md) represents one physical socket to a PostgreSQL server. It is the
-lowest-level object in postgrejs; a [`Pool`](../api/classes/pool.md) hands out `Connection` instances that
+A [`Connection`](../reference/classes/Connection.md) represents one physical socket to a PostgreSQL server. It is the
+lowest-level object in postgrejs; a [`Pool`](../reference/classes/Pool.md) hands out `Connection` instances that
 share the same underlying wiring.
 
 Requires `node >= 22.x`.
@@ -86,7 +86,7 @@ The most commonly used fields are:
 | `timezone` | `string`                                 | -           | Sent as `SET timezone` right after connecting.    |
 | `schema`   | `string`                                 | -           | Sent as `SET search_path` right after connecting. |
 
-This is only a subset. See [DatabaseConnectionParams](../api/interfaces/database-connection-params.md) for the full
+This is only a subset. See [DatabaseConnectionParams](../reference/interfaces/DatabaseConnectionParams.md) for the full
 field list, including multi-host failover, SSL negotiation modes, channel binding, and error-handling options. For
 TLS specifics see [SSL/TLS](./ssl-tls.md), and for multi-host failover see [Multi-Host](./multi-host.md).
 
@@ -113,7 +113,7 @@ await connection.connect();
 - **`terminate`** — emitted only by the graceful-shutdown path described below, when `close()` gives up waiting for
   in-flight queries and forces the socket shut.
 
-See [API: Connection](../api/classes/connection.md) for the complete event and method list, including
+See [API: Connection](../reference/classes/Connection.md) for the complete event and method list, including
 `notification`, `query`, `execute`, and `debug`.
 
 ## Graceful Shutdown
@@ -152,4 +152,4 @@ for.
 - [Connection Pooling](./pooling.md)
 - [Multi-Host & Failover](./multi-host.md)
 - [Resource Management](../reliability/resource-management.md)
-- [API: Connection](../api/classes/connection.md)
+- [API: Connection](../reference/classes/Connection.md)

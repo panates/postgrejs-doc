@@ -16,7 +16,7 @@ const result = await connection.query('select * from customers order by id', {
 const cursor = result.cursor!;
 ```
 
-`result.rows` is not populated when `cursor: true` — rows are fetched on demand through the returned [`Cursor`](../api/classes/cursor.md) instead.
+`result.rows` is not populated when `cursor: true` — rows are fetched on demand through the returned [`Cursor`](../reference/classes/Cursor.md) instead.
 
 ## Reading rows
 
@@ -150,6 +150,6 @@ and fetches more from the server as you consume them through `next()`,
 
 ## See also
 
-- [`Cursor`](../api/classes/cursor.md) reference
+- [`Cursor`](../reference/classes/Cursor.md) reference
 - [Extended Query](./extended-query.md)
 - [Resource Management](../reliability/resource-management.md)

@@ -57,7 +57,7 @@ column into a JavaScript value until the entity for that row asks for that parti
 subset of an entity's data then costs a fraction of decoding everything.
 
 On `pg` this works by patching the driver's handling of socket buffers, behind a `lazyRows` flag. On
-`postgrejs` it needs no patch: Joist's driver subclasses [`RowDecoder`](../api/classes/row-decoder.md),
+`postgrejs` it needs no patch: Joist's driver subclasses [`RowDecoder`](../reference/classes/RowDecoder.md),
 `postgrejs`'s public hook for deciding what a row becomes, and hands it to each query as the
 `rowDecoder` option. See [Custom Row Decoding](../querying/row-decoder.md) for the same mechanism used
 directly.
