@@ -39,7 +39,7 @@ try, or `false` to leave the connection closed. It may return a promise of eithe
 | Field | Type | Meaning |
 |---|---|---|
 | `attempt` | `number` | 1 for the first try after the loss, then one more for each failed try. |
-| `error` | `Error` | On the first attempt the [`ConnectionLostError`](../api/classes/connection-lost-error.md); after that, the error the last try failed with. |
+| `error` | `Error` | On the first attempt the [`ConnectionLostError`](../reference/classes/ConnectionLostError.md); after that, the error the last try failed with. |
 | `inTransaction` | `boolean` | Whether a transaction was open when the connection was lost. |
 
 - A failed try calls the hook again, with `attempt` one higher.

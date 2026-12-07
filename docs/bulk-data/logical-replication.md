@@ -179,5 +179,5 @@ try {
 }
 ```
 
-See [API: LogicalReplication](../api/classes/logical-replication.md) for the
+See [API: LogicalReplication](../reference/classes/LogicalReplication.md) for the
 full class reference.

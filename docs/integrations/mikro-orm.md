@@ -18,7 +18,7 @@ under them changes.
 
 MikroORM 7 runs every statement through [Kysely](https://kysely.dev), and its PostgreSQL connection
 builds a Kysely dialect over a `pg` pool. This driver extends that connection and builds
-[`kysely-postgrejs`](./kysely.md)'s dialect over a `postgrejs` [`Pool`](../api/classes/pool.md)
+[`kysely-postgrejs`](./kysely.md)'s dialect over a `postgrejs` [`Pool`](../reference/classes/Pool.md)
 instead. The platform, the query builder, the schema generator, the migrator and the entity manager
 are `@mikro-orm/postgresql`'s own, and keep tracking its releases.
 
@@ -72,7 +72,7 @@ never sets.
 
 ### Options
 
-`driverOptions` takes a `postgrejs` [pool configuration](../api/interfaces/pool-configuration.md),
+`driverOptions` takes a `postgrejs` [pool configuration](../reference/interfaces/PoolConfiguration.md),
 which wins over anything the driver derives from MikroORM's settings, plus three options of the
 driver's own:
 
@@ -152,7 +152,7 @@ list was measured against:
   as a change;
 - `timestamp` arrives as a `Date` already placed in the process's time zone, so MikroORM's `timezone`
   option is applied a second time;
-- `interval` arrives as an [`Interval`](../api/classes/interval.md), which `postgres-interval` reads
+- `interval` arrives as an [`Interval`](../reference/classes/Interval.md), which `postgres-interval` reads
   as zero;
 - `time` arrives as a `Date` on 1970-01-01 where `TimeType` holds `'12:30:00'`;
 - `numeric(10,2)` holding 1.50 arrives as the number 1.5, and `DecimalType` turns that into `'1.5'`,
@@ -162,7 +162,7 @@ list was measured against:
 
 Every other type is decoded by `postgrejs`, which shows in raw results.
 `em.execute('select count(*) as n ...')` answers `n` as a number where `pg` answers a string; an
-`int8` past 2^53 is a `BigInt`, ranges are [`Range`](../api/classes/range.md) objects and geometric
+`int8` past 2^53 is a `BigInt`, ranges are [`Range`](../reference/classes/Range.md) objects and geometric
 types are classes. Code that reads raw rows the way `pg` shapes them can ask for that:
 
 ```ts

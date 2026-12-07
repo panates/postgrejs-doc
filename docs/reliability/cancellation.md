@@ -110,5 +110,5 @@ longer than 4 bytes — a breaking change if you were reading it directly before
 
 ## See also
 
-- [API: Connection](../api/classes/connection.md)
+- [API: Connection](../reference/classes/Connection.md)
 - [Error Handling](./error-handling.md)

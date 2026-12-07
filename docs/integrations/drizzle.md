@@ -260,7 +260,7 @@ Drizzle has a column for none of these, so they reach you only through a raw `db
 | Case | `node-postgres` | `drizzle-postgrejs` |
 |:---|:---|:---|
 | `money` | `"$12.34"` | `12.34` |
-| `int4range` and the rest of the range family | `"[1,5)"` | a [`Range`](../api/classes/range.md) |
+| `int4range` and the rest of the range family | `"[1,5)"` | a [`Range`](../reference/classes/Range.md) |
 | `path`, `polygon`, `box`, `lseg` | the text literal | their own classes |
 | `circle` | `{ x, y, radius }` | a `Circle` — same fields |
 | `point` | `{ x, y }` | the text `"(1,2)"` |
@@ -284,13 +284,13 @@ the server's command tag, so four kinds of `CREATE` and four kinds of `DROP` are
 `command` matches `pg` for compatibility and `commandTag` is the whole tag — `CREATE INDEX` rather
 than `CREATE`.
 
-`fields` is `postgrejs`'s own [`FieldInfo`](../api/interfaces/field-info.md), with `fieldName` and
+`fields` is `postgrejs`'s own [`FieldInfo`](../reference/interfaces/FieldInfo.md), with `fieldName` and
 `dataTypeId` rather than `pg`'s `name` and `dataTypeID`, plus the JS type and whether the column is
 an array. `pg`'s other `Result` properties (`oid`, `_parsers`, `_types`, `RowCtor`) aren't there.
 
 ### Errors
 
-Errors are [`DatabaseError`](../api/classes/database-error.md), and Drizzle still wraps them in
+Errors are [`DatabaseError`](../reference/classes/DatabaseError.md), and Drizzle still wraps them in
 `DrizzleQueryError` with the driver error as `cause`. Every field worth branching on matches —
 `code`, `severity`, `detail`, `hint`, `schema`, `table`, `column`, `constraint` — but `position` is
 a number where `pg` gives a string, `line` means a different thing on each side (`pg`'s is
@@ -303,7 +303,7 @@ It works here too, though not the way it does under `pg`. `pg` accepts several s
 a parameterless query goes over PostgreSQL's simple protocol — a guess from whether the call
 happens to carry parameters. `postgrejs`'s `query()` is always the extended protocol and its
 `execute()` is the simple-protocol counterpart, so the driver has to choose: it asks
-[`isMultiStatement()`](../api/functions/is-multi-statement.md), a scanner over everything a `;` can
+[`isMultiStatement()`](../reference/functions/isMultiStatement.md), a scanner over everything a `;` can
 hide inside, and sends the right one first time.
 
 A multi-statement call still gets the server's own error if it carries parameters, since a simple

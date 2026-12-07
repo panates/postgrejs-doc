@@ -128,7 +128,7 @@ by working with `v.toString()`/`v.toNumber()` explicitly. A column whose values 
 :::
 
 `numeric` decodes to a plain `number` whenever a double round-trips it faithfully (prints back the
-exact same digits), and to a [`Numeric`](../api/classes/numeric.md) instance otherwise, the same
+exact same digits), and to a [`Numeric`](../reference/classes/Numeric.md) instance otherwise, the same
 contract `int8` has with `number`/`BigInt`:
 
 ```ts
@@ -165,7 +165,7 @@ await connection.query('insert into prices (amount) values ($1)', {
 
 `NaN`/`Infinity`/`-Infinity` always decode as the JS values of the same name, never as `Numeric`.
 
-See [API: Numeric](../api/classes/numeric.md) for the full class reference.
+See [API: Numeric](../reference/classes/Numeric.md) for the full class reference.
 
 ## Geometric Types
 
@@ -202,11 +202,11 @@ await connection.query('select $1::path as p', {
 });
 ```
 
-See [API: Geometric Types](../api/classes/geometric-types.md) for every class's full field list.
+See [API: Geometric Types](../reference/classes/Point.md) for every class's full field list.
 
 ## Interval
 
-`interval` decodes to an [`Interval`](../api/classes/interval.md) instance holding the three quantities
+`interval` decodes to an [`Interval`](../reference/classes/Interval.md) instance holding the three quantities
 PostgreSQL actually keeps (a month count, a day count, and a time) rather than a total duration,
 since a month (28–31 days) and a day (23–25 hours across DST) aren't fixed lengths: only the server,
 holding a calendar and time zone, can resolve them against a timestamp.
@@ -234,12 +234,12 @@ await connection.query('update events set duration = $1 where id = 1', {
 });
 ```
 
-See [API: Interval](../api/classes/interval.md) for the full field list and methods.
+See [API: Interval](../reference/classes/Interval.md) for the full field list and methods.
 
 ## Range and Multirange Types
 
 `int4range`, `int8range`, `numrange`, `daterange`, `tsrange` and `tstzrange` and their
-multirange counterparts decode to a [`Range`](../api/classes/range.md) (a multirange to a plain
+multirange counterparts decode to a [`Range`](../reference/classes/Range.md) (a multirange to a plain
 `Range[]`): a pair of bounds, each possibly absent (unbounded) and each possibly inclusive, holding
 the element type's own JS values.
 
@@ -261,7 +261,7 @@ await connection.query('select $1::int4range', { params: [r.rows[0][0]] }); // j
 
 A `Range` you build yourself has to be told which type it is, since nothing about a bare `Range` says
 whether its numbers are meant as `int4range` or `numrange`. Name it either through the constructor's
-fourth argument or [`BindParam`](../api/classes/bind-param.md); otherwise `determine()` throws
+fourth argument or [`BindParam`](../reference/classes/BindParam.md); otherwise `determine()` throws
 rather than silently sending it as JSON:
 
 ```ts
@@ -279,7 +279,7 @@ PostgreSQL normalizes a discrete range's inclusive upper bound on the way in —
 so `upperInclusive` reads `false` for every `int4range`/`int8range`/`daterange`. That's the server
 normalizing, not information this class lost.
 
-See [API: Range](../api/classes/range.md) for the full reference.
+See [API: Range](../reference/classes/Range.md) for the full reference.
 
 ## Network and Bit-String Types
 
@@ -299,7 +299,7 @@ r.rows[0][1]; // '1011'
 
 None of these five join parameter-type inference — a bare string is far more often plain `text`
 than an address or a bit string — so reach them explicitly with
-[`BindParam`](../api/classes/bind-param.md):
+[`BindParam`](../reference/classes/BindParam.md):
 
 ```ts
 import { BindParam, DataTypeOIDs } from 'postgrejs';
@@ -355,7 +355,7 @@ hands back — its name, nothing more) and `pg_node_tree` (catalog columns like
 `pg_attrdef.adbin`) are plain strings on the wire and decode as such.
 
 None of these seven join parameter-type inference, for the same reason the network types don't —
-name them with [`BindParam`](../api/classes/bind-param.md) when sending one as a parameter.
+name them with [`BindParam`](../reference/classes/BindParam.md) when sending one as a parameter.
 
 ## Money
 
@@ -431,7 +431,7 @@ const boolType = GlobalTypeMap.get(DataTypeOIDs.bool);
 | `register(dataTypes)` | Registers one or more `DataType` descriptors, keyed by their own `oid`. Registering an OID that already exists replaces it. |
 | `determine(value)` | Infers the best-matching OID for a plain JS value (used for parameters that are not wrapped in `BindParam`). Arrays are matched against each type's `elementsOID`. |
 
-See [API: DataTypeMap](../api/classes/data-type-map.md) for the full class reference.
+See [API: DataTypeMap](../reference/classes/DataTypeMap.md) for the full class reference.
 
 ### Registering a custom type
 
@@ -595,9 +595,9 @@ pair.
 
 ## See also
 
-- [API: DataTypeMap](../api/classes/data-type-map.md)
-- [API: Numeric](../api/classes/numeric.md)
-- [API: Geometric Types](../api/classes/geometric-types.md)
-- [API: Interval](../api/classes/interval.md)
-- [API: Range](../api/classes/range.md)
+- [API: DataTypeMap](../reference/classes/DataTypeMap.md)
+- [API: Numeric](../reference/classes/Numeric.md)
+- [API: Geometric Types](../reference/classes/Point.md)
+- [API: Interval](../reference/classes/Interval.md)
+- [API: Range](../reference/classes/Range.md)
 - [Query Parameters](./query-parameters.md)

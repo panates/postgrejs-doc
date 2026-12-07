@@ -162,7 +162,7 @@ await connection.query('update accounts set balance = 90 where id = 1', {
 connection.inTransaction; // false
 ```
 
-`autoCommit` can also be passed per-call in [QueryOptions](../api/interfaces/query-options.md),
+`autoCommit` can also be passed per-call in [QueryOptions](../reference/interfaces/QueryOptions.md),
 overriding the connection's own setting for that one call.
 
 ## Error Handling: rollbackOnError
@@ -172,7 +172,7 @@ overriding the connection's own setting for that one call.
 | `rollbackOnError` | `boolean` | `true` | When `true` and a statement inside a transaction throws, postgrejs rolls the transaction back to a savepoint taken just before the statement, so the transaction survives the error. When `false`, an error aborts the entire transaction, matching plain PostgreSQL behavior. |
 
 This can be set on the connection config or overridden per-call via
-[QueryOptions](../api/interfaces/query-options.md).
+[QueryOptions](../reference/interfaces/QueryOptions.md).
 
 ## Savepoints
 
@@ -321,4 +321,4 @@ try {
 
 For coordinating a transaction across multiple connections or systems, see
 [Two-Phase Commit](./two-phase-commit.md). Full method signatures are in
-[API: Connection](../api/classes/connection.md).
+[API: Connection](../reference/classes/Connection.md).

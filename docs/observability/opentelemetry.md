@@ -163,7 +163,7 @@ The operation metrics carry the span's attributes without `db.query.text`, which
 distinct statement a series of its own. Only `db.client.operation.duration` is stable in the
 conventions; the others are still marked as in development there, and their names can change.
 
-A pool is reported under its [`name`](../api/interfaces/pool-configuration.md) option, or under its
+A pool is reported under its [`name`](../reference/interfaces/PoolConfiguration.md) option, or under its
 database name when it has none, and pools with the same name are added up. A pool is found when it
 is created, so one created before the instrumentation has to be handed to it:
 

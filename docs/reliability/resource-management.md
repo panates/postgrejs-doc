@@ -43,9 +43,9 @@ separate `catch`/`finally` to write.
 
 `Symbol.asyncDispose` (which calls `close()`) is currently implemented by:
 
-- [`Connection`](../api/classes/connection.md)
-- [`Cursor`](../api/classes/cursor.md)
-- [`PreparedStatement`](../api/classes/prepared-statement.md)
+- [`Connection`](../reference/classes/Connection.md)
+- [`Cursor`](../reference/classes/Cursor.md)
+- [`PreparedStatement`](../reference/classes/PreparedStatement.md)
 
 ```ts
 await using connection = new Connection({ host: 'localhost', database: 'my_db' });

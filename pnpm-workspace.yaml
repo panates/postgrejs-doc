@@ -8,3 +8,10 @@ allowBuilds:
   core-js: false
   esbuild: true
   workerd: true
+
+# postgrejs's type declarations import lightning-pool and flexy-buffer. TypeDoc reads them through
+# the node_modules/postgrejs link and looks for those packages from there, so they are lifted to the
+# top-level node_modules; otherwise PoolConfiguration loses the pool options it inherits.
+publicHoistPattern:
+  - lightning-pool
+  - flexy-buffer

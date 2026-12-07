@@ -5,7 +5,7 @@ slug: /guides/pooling
 
 # Connection Pooling
 
-A [`Pool`](../api/classes/pool.md) manages a set of physical [`Connection`](./single-connection.md)s to a single server and
+A [`Pool`](../reference/classes/Pool.md) manages a set of physical [`Connection`](./single-connection.md)s to a single server and
 hands them out on demand, so an application does not pay the cost of a fresh TCP handshake and authentication round
 trip for every query.
 
@@ -35,7 +35,7 @@ deciding whether it's safe to shut down:
 
 | Property              | Type                                                   | Description                                                    |
 | :--------------------- | :------------------------------------------------------ | :--------------------------------------------------------------- |
-| `config`               | [PoolConfiguration](../api/interfaces/pool-configuration.md) | The configuration the pool was created with.               |
+| `config`               | [PoolConfiguration](../reference/interfaces/PoolConfiguration.md) | The configuration the pool was created with.               |
 | `acquiredConnections`  | `number`                                                 | How many connections are currently checked out (in use).        |
 | `idleConnections`      | `number`                                                 | How many connections are open but sitting unused, ready to be handed out. |
 | `totalConnections`     | `number`                                                 | `acquiredConnections + idleConnections` — every connection the pool currently holds open. |
@@ -57,7 +57,7 @@ connection around each call:
 - **`start()`** — opens the minimum number of connections (`min`) up front. Optional; the pool starts itself
   lazily on the first `acquire()`/`query()`/`execute()` otherwise.
 - **`query()` / `execute()`** — run a one-off statement (see below).
-- **`prepare(sql, options?)`** — acquires a connection and creates a [`PreparedStatement`](../api/classes/prepared-statement.md)
+- **`prepare(sql, options?)`** — acquires a connection and creates a [`PreparedStatement`](../reference/classes/PreparedStatement.md)
   on it; the connection stays checked out until `statement.close()` is called. See [Prepared Statements](../querying/prepared-statements.md).
 - **`listen()` / `unListen()` / `unListenAll()`** — subscribe to `NOTIFY` channels. The pool keeps one dedicated
   connection open for all of its listened channels and reconnects it automatically if it drops, so
@@ -109,7 +109,7 @@ the same name and behaves the same way. `maxUses: 1` makes every acquire open a 
 platform that forbids sharing a connection between requests needs (see
 [Cloudflare Workers](./cloudflare-workers.md#other-differences-worth-knowing)).
 
-See [PoolConfiguration](../api/interfaces/pool-configuration.md) for the full list and defaults. See
+See [PoolConfiguration](../reference/interfaces/PoolConfiguration.md) for the full list and defaults. See
 [Pool Properties](#pool-properties) above for the runtime counters that reflect these settings in practice.
 
 ## Pipelining
@@ -234,4 +234,4 @@ on a single `Connection`.
 - [Single Connection](./single-connection.md)
 - [Connection Strings](./connection-strings.md)
 - [Multi-Host & Failover](./multi-host.md)
-- [API: Pool](../api/classes/pool.md)
+- [API: Pool](../reference/classes/Pool.md)

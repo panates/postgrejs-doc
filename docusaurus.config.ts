@@ -3,6 +3,7 @@ import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import remarkGfm from 'remark-gfm';
 import { typedocOptions } from '@panates/typedoc-config';
+import { apiRedirects } from './api-redirects';
 
 const config: Config = {
   title: 'PostgreJS',
@@ -30,20 +31,20 @@ const config: Config = {
         logLevel: 'normal',
       },
     ],
-    // The generated API reference. Off until the release that carries the
-    // completed TSDoc: run `API_REFERENCE=typedoc pnpm build` (or `start`) to
-    // preview it. See DOCS_SYNC.md "TypeDoc API reference".
-    ...(process.env.API_REFERENCE === 'typedoc'
-      ? [
-          [
-            'docusaurus-plugin-typedoc',
-            typedocOptions({
-              entryPoints: [process.env.API_REFERENCE_ENTRY ?? './node_modules/postgrejs/index.d.ts'],
-              tsconfig: process.env.API_REFERENCE_TSCONFIG ?? './tsconfig.typedoc.json',
-            }),
-          ] as [string, Record<string, unknown>],
-        ]
-      : []),
+    // The API reference, generated from the published postgrejs type declarations
+    // into docs/reference/ (git-ignored) on every build. See DOCS_SYNC.md
+    // "TypeDoc API reference".
+    [
+      'docusaurus-plugin-typedoc',
+      typedocOptions({
+        entryPoints: [process.env.API_REFERENCE_ENTRY ?? './node_modules/postgrejs/index.d.ts'],
+        tsconfig: process.env.API_REFERENCE_TSCONFIG ?? './tsconfig.typedoc.json',
+        // Where the hand-written API section sat: after Upgrading to 3.18, before License.
+        apiSidebarPosition: 11,
+      }),
+    ],
+    // The hand-written API pages under /docs/api, replaced by the generated reference.
+    ['@docusaurus/plugin-client-redirects', { redirects: apiRedirects }],
   ],
 
   onBrokenLinks: 'throw',
@@ -72,9 +73,6 @@ const config: Config = {
         docs: {
           sidebarPath: './sidebars.ts',
           remarkPlugins: [remarkGfm],
-          // Left over from an `API_REFERENCE=typedoc` run; kept out of the plain build.
-          exclude:
-            process.env.API_REFERENCE === 'typedoc' ? [] : ['reference/**'],
         },
         theme: {
           customCss: ['./src/css/custom.css', require.resolve('@panates/typedoc-config/docusaurus.css')],
@@ -115,7 +113,7 @@ const config: Config = {
           className: 'navbar-item-gateway',
         },
         {
-          label: 'v3.18.0',
+          label: 'v3.18.1',
           position: 'right',
           href: 'https://www.npmjs.com/package/postgrejs',
           className: 'navbar-version-badge',
