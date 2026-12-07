@@ -168,7 +168,7 @@ Runs several different statements in one round trip: every Parse/Bind/Describe/E
 
 | Argument | Type                                                    | Default | Description                                                          |
 |----------|-----------------------------------------------------------|---------|--------------------------------------------------------------------------|
-| requests | `(string \| QueryRequest \| PipelineRequest)[]`            |         | Statements to run, as `sql` tag output, plain SQL strings, or `{ sql, params, paramTypes }` objects. In 3.17.1 `paramTypes` is ignored: only `sql` and `params` reach the server. In the next release (after 3.17.1), each statement's `paramTypes` is sent, declaring its parameter OIDs as `query()`'s option of the same name does |
+| requests | `(string \| QueryRequest \| PipelineRequest)[]`            |         | Statements to run, as `sql` tag output, plain SQL strings, or `{ sql, params, paramTypes }` objects. Since 3.18.0, each statement's `paramTypes` is sent, declaring its parameter OIDs as `query()`'s option of the same name does. In 3.17.1 and earlier `paramTypes` is ignored: only `sql` and `params` reach the server.          |
 | options  | [QueryOptions](../interfaces/query-options.md)             |         | Applied to every statement — minus `fetchCount` and `cursor`, which a pipeline cannot honor |
 
 - Returns `Promise<`[`QueryResult`](../interfaces/query-result.md)`[]>` — one entry per statement, in submission order

@@ -5,7 +5,7 @@ sidebar_position: 11
 # stringifyValueForSQL
 
 :::warning
-In the next release (after 3.17.1), `stringifyValueForSQL()` is deprecated: nothing in the driver uses it any more, and it will be removed in the next major version. Send values as parameters, or write the statement with the [`sql`](./sql-tag.md) tag and render it with [`QueryRequest.stringify()`](./sql-tag.md#stringifyoptions).
+Since 3.18.0, `stringifyValueForSQL()` is deprecated: nothing in the driver uses it any more, and it will be removed in the next major version. Send values as parameters, or write the statement with the [`sql`](./sql-tag.md) tag and render it with [`QueryRequest.stringify()`](./sql-tag.md#stringifyoptions).
 :::
 
 ## stringifyValueForSQL(v, options?, encode?)

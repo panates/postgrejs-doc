@@ -5,10 +5,6 @@ slug: /upgrading-to-3.18
 
 # Upgrading to 3.18
 
-:::caution Not in a published release yet
-3.18.0 is not on npm yet. This page describes the driver's `dev` branch.
-:::
-
 3.18.0 adds to the API and changes one thing in its types. JavaScript code and TypeScript code that
 does not hit the case below keeps working unchanged.
 

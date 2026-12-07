@@ -5,9 +5,9 @@ slug: /guides/reconnecting
 
 # Reconnecting
 
-:::caution Not in a published release yet
-The `reconnect` hook and the `reconnect` event are on the driver's `dev` branch and come with the
-next release (3.18.0). 3.17.1 and earlier have neither: a lost `Connection` stays closed.
+:::info Since 3.18.0
+The `reconnect` hook and the `reconnect` event are new in 3.18.0. In 3.17.1 and earlier a lost
+`Connection` stays closed.
 :::
 
 A `Connection` whose socket closes on its own (the backend was terminated, a failover, a network

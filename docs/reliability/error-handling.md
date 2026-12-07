@@ -122,7 +122,7 @@ connection.on('close', reason => {
 });
 ```
 
-`sessionEnded` comes with the next release (3.18.0); on 3.17.1 and earlier it does not exist.
+`sessionEnded` is new in 3.18.0; in 3.17.1 and earlier it does not exist.
 
 ## `asyncErrorHandling`
 
