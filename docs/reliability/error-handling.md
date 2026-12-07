@@ -105,6 +105,25 @@ try {
 A `close()` *you* called still rejects an in-flight call with a plain `Error('Connection closed')`;
 that case carries no `code`, since nothing was actually lost.
 
+A connection stays closed after the loss unless its configuration has a `reconnect` hook; see
+[Reconnecting](./reconnecting.md).
+
+### A session the gateway ended
+
+When a connection goes through postgrejs-gateway, the gateway can end the whole session it belongs
+to: `close({ logout: true })` on another connection of the session, or the session revoked on the
+gateway. The connections of that session then close with a `ConnectionLostError` whose
+`sessionEnded` is `true`. The token is forgotten, the `reconnect` hook is not called, and the next
+connection logs in again. An application can take it as the sign to show its login screen:
+
+```ts
+connection.on('close', reason => {
+  if (reason?.sessionEnded) showLogin();
+});
+```
+
+`sessionEnded` is new in 3.18.0; in 3.17.1 and earlier it does not exist.
+
 ## `asyncErrorHandling`
 
 By default (`asyncErrorHandling: true`), postgrejs captures the caller's stack at the moment `query()`/`execute()` is called and splices it onto any error the call rejects with. Without this, an error thrown deep inside the library's protocol-handling code would only carry an internal async stack frame — useful for debugging the driver itself, but useless for finding which line of *your* application issued the failing query.
@@ -129,3 +148,4 @@ await connection.query('select 1', { asyncErrorHandling: false });
 - [API: DatabaseError](../api/classes/database-error.md)
 - [API: ConnectionLostError](../api/classes/connection-lost-error.md)
 - [Cancellation & Timeouts](./cancellation.md)
+- [Reconnecting](./reconnecting.md)

@@ -65,7 +65,7 @@ Opens the connection, creates the replication slot if needed, and starts streami
 
 ### close()
 
-Ends the subscription and closes its connection. In 3.17.1 it drops the replication slot first only if `start()` created it and `permanent` is `true`, so a permanent slot created under a random name (`permanent: true` with no `slot`) is dropped again; a temporary slot is not dropped explicitly, but the server drops it with the connection. In the next release (after 3.17.1), `close()` drops a temporary slot that `start()` created and keeps a permanent one, so a later subscription can resume from where this one confirmed.
+Ends the subscription and closes its connection. Since 3.18.0, `close()` drops a temporary slot that `start()` created and keeps a permanent one, so a later subscription can resume from where this one confirmed. In 3.17.1 and earlier it drops the replication slot first only if `start()` created it and `permanent` is `true`, so a permanent slot created under a random name (`permanent: true` with no `slot`) is dropped again; a temporary slot is not dropped explicitly, but the server drops it with the connection.
 
 `close(): Promise<void>`
 
@@ -98,4 +98,4 @@ Shape of each value yielded by the async iterator.
 | row       | `TupleValues \| undefined`        | The row after the change; absent for `delete` and `truncate`                                                |
 | oldRow    | `TupleValues \| undefined`        | The row before the change, for `update` and `delete`. How much of it is present depends on the table's `REPLICA IDENTITY` — by default, only the primary key |
 | lsn       | `bigint`                          | Where this change sits in the write-ahead log                                                                |
-| timestamp | `Date \| undefined`                | Commit time of the transaction this change belongs to. In 3.17.1 it is read from the `commit` message, which `pgoutput` sends after the transaction's rows, so each change carries the commit time of the previous transaction, and changes of the first transaction get `undefined`. In the next release (after 3.17.1), it is read from the `begin` message and is the change's own transaction's commit time |
+| timestamp | `Date \| undefined`                | Commit time of the transaction this change belongs to. Since 3.18.0 it is read from the `begin` message and is the change's own transaction's commit time. In 3.17.1 and earlier it is read from the `commit` message, which `pgoutput` sends after the transaction's rows, so each change carries the commit time of the previous transaction, and changes of the first transaction get `undefined`. |

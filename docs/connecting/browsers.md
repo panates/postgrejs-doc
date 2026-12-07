@@ -94,16 +94,26 @@ wss.on('connection', ws => {
 
 No other relay has been tested.
 
+## postgrejs-gateway
+
+[postgrejs-gateway](../gateway/index.md) is a relay built for the internet, from the postgrejs
+project. Besides relaying, it checks the page's origin, keeps a session that the page's later
+connections join, limits connections, and reaches databases in a private network through an agent.
+It is versioned apart from postgrejs, from 1.0.0 on. Joining its sessions and logging in with an access token take postgrejs 3.18.0 or later.
+
 ## Security
 
 **A relay reachable from the internet makes the database reachable from the internet.** Anyone who
 can open the WebSocket can try to log in. PostgreSQL's own authentication still applies to every
-connection, but the server is now exposed to whoever finds the address.
+connection, but the server is now exposed to whoever finds the address. With postgrejs-gateway, see
+its [Security](../gateway/security.md) page.
 
 **Credentials in a browser belong to whoever runs the browser.** A password compiled into a page is
-visible to every visitor. A browser connection fits when each user signs in with their own
+visible to every visitor. A browser connection fits when each user logs in with their own
 PostgreSQL role and the database's grants and row-level security decide what they may see. It does
-not fit a shared application role; keep those queries on a server.
+not fit a shared application role; keep those queries on a server. With postgrejs-gateway, an
+application that already signs its users in can give the page an
+[access token](../gateway/authentication.md#access-tokens) instead of a password.
 
 **Encrypt with `wss://`.** A `wss://` address encrypts everything between the browser and the relay,
 with the same TLS that protects an `https:` page. PostgreSQL's own TLS settings are not used over a
@@ -116,7 +126,8 @@ relay's to protect.
 SCRAM runs on WebCrypto (`crypto.subtle`), which browsers offer only in a secure context: a page
 served over `https:`, or from `localhost`. MD5 uses the JavaScript implementation the browser build
 carries, since WebCrypto has no MD5. CI checks both: the browser build logs in through a relay with
-each method against PostgreSQL 12, 16 and 18.
+each method against PostgreSQL 12, 16 and 18. Through a postgrejs-gateway agent, only SCRAM works:
+see [Login methods](../gateway/agents.md#login-methods).
 
 ## What has been checked
 

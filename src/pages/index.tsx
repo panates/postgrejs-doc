@@ -138,16 +138,16 @@ const PILLARS = [
       'Up to 6.6× faster than the competition in pooled-query benchmarks — with a smaller peak-heap footprint in almost every scenario.',
   },
   {
-    icon: <img src="/img/stock.svg" alt="" className={styles.pillarIconImg} />,
-    title: 'One package. Everything included.',
-    description:
-      'Cursors, prepared statements, LISTEN/NOTIFY, COPY streams, large objects, logical replication, multi-host failover, two-phase commit — all built in, not scattered across a half-dozen add-on packages.',
-  },
-  {
     icon: <PlatformOrbit />,
     title: 'Rich platform support.',
     description:
       'Node.js, Bun, Cloudflare Workers and web browsers — one package and the same API on each, with no native bindings to build.',
+  },
+  {
+    icon: <img src="/img/stock.svg" alt="" className={`${styles.pillarIconImg} ${styles.pillarIconImgSolid}`} />,
+    title: 'One package. Everything included.',
+    description:
+      'Cursors, prepared statements, LISTEN/NOTIFY, COPY streams, large objects, logical replication, multi-host failover, two-phase commit — all built in, not scattered across a half-dozen add-on packages.',
   },
 ];
 
