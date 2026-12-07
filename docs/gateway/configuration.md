@@ -1,13 +1,9 @@
 ---
-sidebar_position: 4
+sidebar_position: 3
 slug: /guides/gateway/configuration
 ---
 
 # Configuration
-
-:::caution Not in a published release yet
-postgrejs-gateway ships with postgrejs 3.18.0, which is not released yet.
-:::
 
 Every setting can be given three ways: a command-line flag, an environment variable, or a key in a
 TOML configuration file. A flag wins over its variable, a variable over the file, and the file over
@@ -133,19 +129,36 @@ the next connection on:
 - the log level.
 
 Any other change is logged as needing a restart and is not applied. A file with errors changes
-nothing. Windows has no `SIGHUP`: restart the program there.
+nothing. Windows has no `SIGHUP`: there the [Windows service](./installing.md#windows-services)
+reloads on `sc.exe control postgrejs-gateway paramchange`. A gateway started at a prompt on
+Windows still picks up renewed certificates, but needs a restart for other changes.
 
 ## Limits
 
 ```toml
 [limits]
+connections = 10000
+connections_per_address = 256
 connections_per_role = 20
 handshakes_per_second = 200
 handshakes_per_second_per_address = 20
 ```
 
-There are no limits by default.
+`connections` and `connections_per_address` default to the values shown; the others have no limit
+by default.
 
+- `connections` caps the connections the gateway holds open in all, and `connections_per_address`
+  those from one client address. A connection holds its place from the moment it is accepted until
+  it closes. That includes a socket that connects and sends nothing, for the 30 seconds the gateway
+  waits for its request, and a client that went away without closing, for the minute and a half TCP
+  keepalive takes to notice. One more is dropped as soon as it is accepted, and the log notes it
+  (`connections_limited`) once for each run of dropped connections. Without a cap, one host could
+  open sockets until the gateway had no file descriptor left, and then nobody could connect.
+- A relayed connection takes two file descriptors, so keep `connections` well under half the
+  gateway's descriptor limit. The [systemd unit](./installing.md#systemd-service) sets 65536.
+- Raise `connections_per_address` when many clients share one address the gateway cannot see past,
+  such as a NAT gateway or a load balancer that is not [trusted](#load-balancers) to name the
+  client.
 - `connections_per_role` caps the connections one role holds open, logins in progress included.
   One more fails with PostgreSQL's "too many connections" error (`53300`) before reaching the
   database. A role is counted separately on each server: `alice` on two servers counts twice.
@@ -155,6 +168,8 @@ There are no limits by default.
   notes it.
 - Each gateway counts on its own: three gateways with `connections_per_role = 20` let a role hold
   up to 60 connections in all.
+- A [reload](#configuration-reload) applies a change to any of them from the next connection on.
+  Connections already open stay open, even over a lowered cap.
 
 Limits slow down someone guessing passwords; they do not stop them. See [Security](./security.md).
 
@@ -243,8 +258,8 @@ proxy_protocol = true
   (`proxy_protocol on`) and AWS network load balancers send it. A connection from the balancer without the header is dropped; a header without an
   address, such as the balancer's own health check, is fine.
 - Without it, the client's address comes from the `X-Forwarded-For` header. Use this when the
-  balancer ends TLS itself and connects to the gateway over `ws://`. A client over its rate then
-  gets `429`.
+  balancer ends TLS itself and connects to the gateway over `ws://`. A client over its rate or its cap
+  then gets `429`.
 
 ### Agents across gateways
 

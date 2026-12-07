@@ -99,7 +99,7 @@ No other relay has been tested.
 [postgrejs-gateway](../gateway/index.md) is a relay built for the internet, from the postgrejs
 project. Besides relaying, it checks the page's origin, keeps a session that the page's later
 connections join, limits connections, and reaches databases in a private network through an agent.
-It ships with the next release (3.18.0).
+It is versioned apart from postgrejs, from 1.0.0 on. Joining its sessions and logging in with an access token take postgrejs 3.18.0 or later.
 
 ## Security
 
@@ -126,7 +126,8 @@ relay's to protect.
 SCRAM runs on WebCrypto (`crypto.subtle`), which browsers offer only in a secure context: a page
 served over `https:`, or from `localhost`. MD5 uses the JavaScript implementation the browser build
 carries, since WebCrypto has no MD5. CI checks both: the browser build logs in through a relay with
-each method against PostgreSQL 12, 16 and 18.
+each method against PostgreSQL 12, 16 and 18. Through a postgrejs-gateway agent, only SCRAM works:
+see [Login methods](../gateway/agents.md#login-methods).
 
 ## What has been checked
 

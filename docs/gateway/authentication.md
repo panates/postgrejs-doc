@@ -1,21 +1,17 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
 slug: /guides/gateway/authentication
 ---
 
 # Authentication
-
-:::caution Not in a published release yet
-postgrejs-gateway ships with postgrejs 3.18.0, which is not released yet. Session tickets
-also need PostgreSQL 18 and an [agent](./agents.md).
-:::
 
 ## Overview
 
 The gateway has no users of its own. Each user logs in with their own PostgreSQL role, and
 PostgreSQL checks the password as it does for any client: the login messages pass through the
 gateway unchanged, with the method `pg_hba.conf` picks for the address the gateway or the agent
-connects from.
+connects from. Through an agent that method must be SCRAM; [Login methods](./agents.md#login-methods)
+says why.
 
 A login is needed for every connection, not only the first one. After the first login the gateway
 opens a [session](./client-side.md), and the other connections of a pool, a reconnect and, if the
@@ -98,8 +94,9 @@ host    all       all   127.0.0.1/32   scram-sha-256
 
 #### 2. Validator module
 
-Each release attaches the module, `postgrejs_gateway`, for PostgreSQL 18 on Linux `x86_64` and
-`aarch64`, with a `.sha256` file to check it against. Copy `postgrejs_gateway.so` into the
+Each gateway release attaches the module, `postgrejs_gateway`, for PostgreSQL 18 on Linux `x86_64`
+and `aarch64`, as `postgrejs_gateway-<version>-pg18-<arch>-linux-gnu.tar.gz`, with a `.sha256` file
+to check it against. Copy `postgrejs_gateway.so` into the
 directory `pg_config --pkglibdir` prints.
 
 To build it yourself, install the PostgreSQL 18 server headers, OpenSSL and Kerberos
@@ -121,7 +118,14 @@ Add to `postgresql.conf` and reload the server; no restart is needed:
 ```
 oauth_validator_libraries = 'postgrejs_gateway'
 postgrejs_gateway.agent_socket = '/run/postgrejs-agent/validator.sock'
+postgrejs_gateway.agent_uid = 998
 ```
+
+The module believes an answer at the socket only from a process of the OS user `agent_uid` names;
+`id -u postgrejs` prints it for the user the [install script](./installing.md#systemd-service)
+creates. Without `agent_uid`, it believes only the server's own user. Otherwise anyone who took the
+socket's path while the agent was stopped could let any ticket in. Keep the socket out of `/tmp` all
+the same.
 
 #### 4. Agent options
 
@@ -135,10 +139,13 @@ PGAGENT_KEY=pgak_... postgrejs-agent --gateway wss://gateway.example.com:9443 \
 
 - `--backend-token-socket` is the token route's socket directory, or
   `--backend-token-address host:port`.
-- `--validator-socket` is where the agent waits for the module's questions.
+- `--validator-socket` is where the agent waits for the module's questions. It replaces a socket a
+  stopped agent left there, and refuses to start if anything else is in the way.
 - When PostgreSQL runs as a different OS user than the agent, give a group both users belong to
-  with `--validator-group`, and PostgreSQL's user id with `--validator-uid`. `id -g postgres` and
-  `id -u postgres` print them. Without them, only the agent's own user can use the socket.
+  with `--validator-group`, which gives the socket mode `0660`, and PostgreSQL's user id with
+  `--validator-uid`. `id -g postgres` and `id -u postgres` print them. Without them, only the
+  agent's own user can use the socket. The agent checks the user behind every connection to the
+  socket and answers only its own and that one.
 - In the agent's configuration file these are `token_socket` or `token_address` under
   `[backend]`, and `socket`, `group` and `uid` under `[validator]`.
 
@@ -171,11 +178,6 @@ postgrejs_agent.backend_address = '127.0.0.1:5432'
 [Token route in pg_hba.conf](#1-token-route-in-pg_hbaconf) explains the `pg_hba.conf` line.
 
 ## Access tokens
-
-:::caution Not in a published release yet
-Access tokens need postgrejs 3.18.0, and a gateway and an agent from a release that comes after
-it. None of them is released yet.
-:::
 
 The first login of a session normally answers PostgreSQL's password request, so your app needs the
 role's password. With an access token it does not. Your app presents the token, the gateway checks
@@ -263,7 +265,8 @@ when its role:
 - is a member of `pg_execute_server_program`, `pg_read_server_files` or `pg_write_server_files`.
 
 The agent checks this through its monitor URL at every such login, and refuses the login if it
-cannot check. A role that needs one of those attributes logs in with its password. The check runs
+cannot check. Every agent from gateway 1.0.0 on makes this check, and the gateway sends access
+token logins only to an agent that says it does. A role that needs one of those attributes logs in with its password. The check runs
 only when the token logs in: a role made a superuser later keeps the session it already has until
 that session ends.
 

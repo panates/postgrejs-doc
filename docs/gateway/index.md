@@ -6,12 +6,6 @@ sidebar_label: Overview
 
 # postgrejs-gateway
 
-:::caution Not in a published release yet
-postgrejs-gateway and postgrejs-agent ship with postgrejs 3.18.0, which is not released yet. The
-binaries, the container images and the client options these pages describe are not available in
-3.17.1 or earlier.
-:::
-
 ## Introduction
 
 PostgreJS Gateway (`postgrejs-gateway`) is a companion server application for postgrejs, written in
@@ -120,8 +114,8 @@ own.
 | You want to | Read |
 |---|---|
 | Install the programs, the services, the container images or the PostgreSQL extension, and run a first gateway | [Installing](./installing.md) |
-| Understand how users log in, let later logins skip the password, or log in with an access token | [Authentication](./authentication.md) |
 | Serve several databases, set up TLS and limits, reload settings, tune sessions, run several gateways | [Configuration](./configuration.md) |
+| Understand how users log in, let later logins skip the password, or log in with an access token | [Authentication](./authentication.md) |
 | Reach a database that accepts no connections from outside, with the agent program or inside PostgreSQL | [Agents](./agents.md) |
 | Keep users logged in across reloads, log them out | [Client side](./client-side.md) |
 | Watch it with logs, Prometheus and health checks | [Monitoring](./monitoring.md) |

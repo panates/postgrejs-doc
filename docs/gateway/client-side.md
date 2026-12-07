@@ -5,11 +5,6 @@ slug: /guides/gateway/client-side
 
 # Client side
 
-:::caution Not in a published release yet
-Sessions, `gatewayTokenStore` and `close({ logout: true })` come with postgrejs 3.18.0, which is
-not released yet.
-:::
-
 When a user logs in through the gateway, the gateway opens a **session** for them and gives postgrejs
 a **token** for it. Every later connection that presents the token joins the same session: the
 other connections of a `Pool`, a [reconnect](../reliability/reconnecting.md), and, if you keep the

@@ -5,10 +5,6 @@ slug: /guides/gateway/security
 
 # Security
 
-:::caution Not in a published release yet
-postgrejs-gateway ships with postgrejs 3.18.0, which is not released yet.
-:::
-
 Read this before you make a gateway reachable from the internet.
 
 ## Database exposure
@@ -33,10 +29,30 @@ private test network. See [Unauthenticated logins](./authentication.md#unauthent
 ## Browser credentials
 
 A password built into a page is visible to every visitor, so each user should log in with their
-own role; see [Per-user roles](./authentication.md#per-user-roles).
+own role; see [Per-user roles](./authentication.md#per-user-roles). With
+[access tokens](#access-tokens), your app needs no database password at all.
 
 A [token kept in `sessionStorage`](./client-side.md#page-reloads) can be read
 by any script in the page.
+
+## Access tokens
+
+An [access token](./authentication.md#access-tokens) lets a user log in without the role's password,
+so your app holds no database password at all. The token works for whoever holds it, though, and an
+identity provider's tokens travel more freely than passwords do:
+
+- The agent refuses a token's login as a superuser, a role with `REPLICATION` or `BYPASSRLS`, a role
+  that can `SET ROLE` to one of those, or a member of `pg_execute_server_program`,
+  `pg_read_server_files` or `pg_write_server_files`; see
+  [Restricted roles](./authentication.md#restricted-roles).
+- Give a token only the roles and databases it needs: `roles` and `databases` for an identity
+  provider; for a token the gateway makes, its role, its databases and an `--expires` date.
+- A session outlives the token that opened it. To cut a user off,
+  [revoke a gateway-issued token](./authentication.md#gateway-issued-tokens), which ends the sessions
+  it opened, or end the session itself
+  ([Session termination](./configuration.md#session-termination)).
+- postgrejs sends a token only to a `ws://` or `wss://` host, the gateway's log never shows it, and
+  the access token file holds only its hash.
 
 ## Encryption
 

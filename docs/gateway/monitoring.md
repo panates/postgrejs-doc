@@ -5,10 +5,6 @@ slug: /guides/gateway/monitoring
 
 # Monitoring
 
-:::caution Not in a published release yet
-postgrejs-gateway ships with postgrejs 3.18.0, which is not released yet.
-:::
-
 ## Logs
 
 The gateway writes a line when it starts listening, one for each connection opened and closed, and
@@ -26,6 +22,12 @@ connection 3 login as alice to shop failed
   A reload applies a new level.
 
 The agent takes the same two options (`PGAGENT_LOG_FORMAT`, `PGAGENT_LOG_LEVEL`).
+
+Under systemd the log goes to the journal (`journalctl -u postgrejs-gateway`). A
+[Windows service](./installing.md#windows-services) writes it to
+`%ProgramData%\postgrejs\logs\postgrejs-gateway.log` or `postgrejs-agent.log`, a line for each
+event with the time in UTC and the level in front. Past 10 MiB the file is renamed to
+`postgrejs-gateway.1.log` and a new one is started; four old files are kept.
 
 The [agent inside PostgreSQL](./agents.md#agent-inside-postgresql) runs as a background
 worker of the server, and writes to the server's log, each line starting with `postgrejs-agent:`. Errors and
@@ -62,6 +64,8 @@ Changing it takes a restart.
   Agents connected to this gateway.
 - `postgrejs_gateway_handshakes_refused_total{limit}`  
   Connections dropped by a [rate limit](./configuration.md#limits), `per_address` or `in_all`.
+- `postgrejs_gateway_connections_refused_total{limit}`  
+  Connections dropped by a [cap on open connections](./configuration.md#limits), `per_address` or `in_all`.
 - `postgrejs_gateway_certificate_expiry_timestamp_seconds{listener}`  
   When the certificate of the browsers' port (`relay`) and of the agents' port (`agents`) expires, in Unix seconds.
 - `postgrejs_gateway_events_total{event}`  

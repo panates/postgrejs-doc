@@ -5,11 +5,6 @@ slug: /guides/gateway/agents
 
 # Agents
 
-:::caution Not in a published release yet
-postgrejs-agent and the `postgrejs_agent` extension ship with postgrejs 3.18.0, which is not
-released yet. The extension needs PostgreSQL 18 on Linux.
-:::
-
 When a database accepts no connections from outside its network, the gateway cannot reach it.
 **postgrejs-agent** solves this from the other side: it runs next to the database, opens a
 connection out to the gateway, and keeps it open as a tunnel. The gateway sends each login for that
@@ -77,10 +72,31 @@ PGAGENT_KEY=pgak_... postgrejs-agent --gateway wss://gateway.example.com:9443 \
 - `--database` names a database to serve. Repeat it, or give `*` for every database that allows
   connections.
 - `--monitor-url` is a connection the agent uses to read its server: the list of databases, the
-  version, whether it is a replica, and which roles can no longer log in. Any role works.
+  version, whether it is a replica, and which roles can no longer log in. Any role works. It takes
+  TLS as the gateway's own [monitor URLs](./configuration.md#state-database-and-monitor-urls) do,
+  with `--monitor-ca-file` for the certificates to check the server's against.
 
-The agent can also read a TOML file with `--config`; its variables start with `PGAGENT_`. See the
+The agent can also read a TOML file with `--config`; its variables start with `PGAGENT_`, and
+`postgrejs-agent --print-config` shows the configuration in effect. See the
 [Reference](./reference.md#postgrejs-agent).
+
+## Login methods
+
+Through an agent, the gateway relays a login only when the server asks for SCRAM (or, on the
+[token route](./authentication.md#1-token-route-in-pg_hbaconf), `OAUTHBEARER`), so the agent never sees an
+exchange that reveals the password. When the server asks for the password in cleartext or as an
+MD5 hash, or for GSSAPI or SSPI, the gateway refuses the login with `28000` and logs
+`method_refused`. The browser never sees the request.
+
+Give the roles that log in through an agent a SCRAM password, and `scram-sha-256` in
+`pg_hba.conf`:
+
+```
+password_encryption = scram-sha-256
+```
+
+This is the default since PostgreSQL 14. A role whose password was set as MD5 before keeps it until
+the password is set again.
 
 ## Agent inside PostgreSQL
 
@@ -116,16 +132,16 @@ The settings match the agent program's options. Only a superuser can read them.
 | Setting | Meaning |
 |---|---|
 | `postgrejs_agent.gateway` | The gateway's agents' port, as `--gateway`. |
-| `postgrejs_agent.key_file` | The file holding the registration key. The server's OS user must be able to read it. The key itself is never a setting. |
+| `postgrejs_agent.key_file` | The file holding the registration key. The server's OS user must be able to read it. The key itself is never a setting: any superuser session can read a setting, and `ALTER SYSTEM` writes it to `postgresql.auto.conf`. |
 | `postgrejs_agent.databases` | Comma-separated databases to serve, or `*`. |
 | `postgrejs_agent.ca_file` | Certificates to check the gateway's against, as `--ca-file`. |
 | `postgrejs_agent.certificate_check_interval` | How often `ca_file` is checked for changes, such as `'5min'`. Default `60s`. |
-| `postgrejs_agent.backend_socket` | The server's socket. Default: the server's own first socket directory and port. |
+| `postgrejs_agent.backend_socket` | The server's socket. Default: the first of `unix_socket_directories`, at the server's port. |
 | `postgrejs_agent.backend_address` | `host:port` instead of the socket. |
 | `postgrejs_agent.monitor_url` | How the agent reads its server. Default: the server's socket, as the server's OS user, to the `postgres` database; this works where `peer` authentication maps that user to a role of the same name, as on Debian and Ubuntu. |
 | `postgrejs_agent.monitor_ca_file` | Certificates to check the monitor URL's server against. |
 | `postgrejs_agent.token_socket`, `postgrejs_agent.token_address` | The route for token logins; setting one turns them on. |
-| `postgrejs_agent.max_tickets` | How many token logins can wait at once. Default 1024, about 240 kB of shared memory. Read only at server start. |
+| `postgrejs_agent.max_tickets` | How many token logins can wait at once. Default 1024, about 240 kB of shared memory. Read only at server start. A ticket that finds the table full is dropped with a warning, and its login falls back to the password. |
 
 A server reload applies every setting except `max_tickets`. The key file, `ca_file`,
 `certificate_check_interval` and `log_min_messages` are applied in place; any other change restarts
