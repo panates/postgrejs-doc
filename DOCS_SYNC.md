@@ -47,7 +47,9 @@ Switched over on 2026-12-07, with postgrejs 3.18.1 and `@panates/typedoc-config`
   `ProtocolNegotiation` exported and the copy streams' driver-only members marked `@internal`
   (postgrejs 3.18.1); members inherited from Node's `EventEmitter` left out, sidebar labels and the
   reference's position (`@panates/typedoc-config` 1.2.0 and 1.3.0). Still open in the driver:
-  `CloseOptions.terminateWait` has no `@defaultValue`, so its table cell reads `undefined` (10000).
+  `CloseOptions.terminateWait` has no `@defaultValue`, so its table cell reads `undefined`: right for
+  `Connection.close()`, which does not wait, but `Pool.close()` waits 10000 ms. Reported to the
+  postgrejs session.
 
 Type resolution needs two things here:
 - `@types/node`, or `Readable`, `EventEmitter` and the other Node types come out as `unknown`.
