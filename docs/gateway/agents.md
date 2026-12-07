@@ -6,7 +6,8 @@ slug: /guides/gateway/agents
 # Agents
 
 :::caution Not in a published release yet
-postgrejs-agent ships with postgrejs 3.18.0, which is not released yet.
+postgrejs-agent and the `postgrejs_agent` extension ship with postgrejs 3.18.0, which is not
+released yet. The extension needs PostgreSQL 18 on Linux.
 :::
 
 When a database accepts no connections from outside its network, the gateway cannot reach it.
@@ -22,10 +23,12 @@ flowchart LR
 ```
 
 Only the agent needs to reach the gateway; nothing has to reach the database. On PostgreSQL 18 on
-Linux, the agent can also run [inside PostgreSQL](./agent-extension.md) instead of as a program of
+Linux, the agent can also run [inside PostgreSQL](#agent-inside-postgresql) instead of as a program of
 its own.
 
-## 1. Open a port for agents on the gateway
+## Setup
+
+### 1. Agent port
 
 Agents connect to a port of their own, apart from the one browsers use:
 
@@ -41,7 +44,7 @@ key = "/etc/postgrejs/agents-key.pem"
 
 A gateway that serves only agents needs no `[[upstream]]`.
 
-## 2. Create a registration key
+### 2. Registration key
 
 An agent proves itself with a registration key, and each key may serve only the databases it names:
 
@@ -57,7 +60,7 @@ This prints two things:
 Use `*` instead of database names to allow every database. To revoke a key, delete its line and
 reload the gateway; the agents using it are disconnected.
 
-## 3. Run the agent next to the database
+### 3. Agent program
 
 ```bash
 PGAGENT_KEY=pgak_... postgrejs-agent --gateway wss://gateway.example.com:9443 \
@@ -79,23 +82,60 @@ PGAGENT_KEY=pgak_... postgrejs-agent --gateway wss://gateway.example.com:9443 \
 The agent can also read a TOML file with `--config`; its variables start with `PGAGENT_`. See the
 [Reference](./reference.md#postgrejs-agent).
 
-## How logins are routed
+## Agent inside PostgreSQL
+
+The agent can also run inside PostgreSQL, as a background worker of the
+`postgrejs_agent` extension, instead of as a program of its own:
+
+- PostgreSQL starts it with the server, restarts it five seconds after a failure, and stops it with
+  the server. There is no service to install.
+- [Session tickets](./authentication.md#extension-setup) need no separate module and no socket: the
+  extension brings its own validator.
+- It runs the same code as the `postgrejs-agent` program, and the gateway treats it the same way.
+
+It has two costs. The extension must be in `shared_preload_libraries`, which takes a server
+restart, and managed PostgreSQL services do not let you load it at all; use the program there. Run
+either the extension or the program for a server, never both.
+
+It takes the place of step 3: [install the extension](./installing.md#postgresql-extension), then
+set it up as below.
+
+### Extension settings
+
+Add to `postgresql.conf` and restart the server:
+
+```
+shared_preload_libraries = 'postgrejs_agent'
+postgrejs_agent.gateway = 'wss://gateway.example.com:9443'
+postgrejs_agent.key_file = '/etc/postgresql/postgrejs-agent.key'
+postgrejs_agent.databases = 'shop, accounting'
+```
+
+The settings match the agent program's options. Only a superuser can read them.
+
+| Setting | Meaning |
+|---|---|
+| `postgrejs_agent.gateway` | The gateway's agents' port, as `--gateway`. |
+| `postgrejs_agent.key_file` | The file holding the registration key. The server's OS user must be able to read it. The key itself is never a setting. |
+| `postgrejs_agent.databases` | Comma-separated databases to serve, or `*`. |
+| `postgrejs_agent.ca_file` | Certificates to check the gateway's against, as `--ca-file`. |
+| `postgrejs_agent.certificate_check_interval` | How often `ca_file` is checked for changes, such as `'5min'`. Default `60s`. |
+| `postgrejs_agent.backend_socket` | The server's socket. Default: the server's own first socket directory and port. |
+| `postgrejs_agent.backend_address` | `host:port` instead of the socket. |
+| `postgrejs_agent.monitor_url` | How the agent reads its server. Default: the server's socket, as the server's OS user, to the `postgres` database; this works where `peer` authentication maps that user to a role of the same name, as on Debian and Ubuntu. |
+| `postgrejs_agent.monitor_ca_file` | Certificates to check the monitor URL's server against. |
+| `postgrejs_agent.token_socket`, `postgrejs_agent.token_address` | The route for token logins; setting one turns them on. |
+| `postgrejs_agent.max_tickets` | How many token logins can wait at once. Default 1024, about 240 kB of shared memory. Read only at server start. |
+
+A server reload applies every setting except `max_tickets`. The key file, `ca_file`,
+`certificate_check_interval` and `log_min_messages` are applied in place; any other change restarts
+the worker five seconds later. Settings with errors change nothing and are logged.
+
+## Login routing
 
 - A login goes to an agent that serves its database on a primary server. Only when no agent does,
-  it goes to an [upstream](./configuration.md#several-databases).
+  it goes to an [upstream](./configuration.md#multiple-databases).
 - Each agent reads its server's databases every minute. After a failover, the gateway stops sending
   logins to the old primary within a minute.
 - The gateway asks each agent regularly which roles can no longer log in, and ends their sessions,
-  as a [monitor URL](./sessions.md#locked-and-dropped-roles) does for an upstream.
-
-## Several gateways
-
-With several gateways sharing a [state database](./sessions.md#running-several-gateways), an agent
-keeps a tunnel to each of them:
-
-- Give each gateway the address agents can reach it at directly, with
-  `--agents-advertise 10.0.1.7:9443`.
-- Point the agent at one name, for example a load balancer, with `--gateway`. The agent learns the
-  other gateways from the first one and connects to each directly.
-- Every gateway must present a certificate for that one name.
-- A gateway that is shutting down tells its agents first and sends them no new logins.
+  as a [monitor URL](./configuration.md#locked-and-dropped-roles) does for an upstream.

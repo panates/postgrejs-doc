@@ -47,7 +47,7 @@ The new types are exported along with `DebugEvent` and `PoolErrorInfo`.
 
 - [Reconnecting](./reliability/reconnecting.md): the `reconnect` hook and the `reconnect` event.
 - `sessionEnded` on `ConnectionLostError`, `close({ logout: true })` and `gatewayTokenStore`, for
-  connections through postgrejs-gateway; see [Gateway: Sessions](./gateway/sessions.md) and
+  connections through postgrejs-gateway; see [Gateway: Client side](./gateway/client-side.md) and
   [Error Handling](./reliability/error-handling.md#a-session-the-gateway-ended).
 - `accessToken`, to log in through postgrejs-gateway with an access token instead of a password;
   see [Gateway: Authentication](./gateway/authentication.md#access-tokens).

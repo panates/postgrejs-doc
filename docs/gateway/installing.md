@@ -18,7 +18,7 @@ files with nothing else to install.
 - macOS on Apple silicon
 - Windows x86_64, as a `.zip`
 
-Intel Macs have no binary; [build one](#building-from-source) there. A `SHA256SUMS` file beside
+Intel Macs have no binary; [build one](#source-build) there. A `SHA256SUMS` file beside
 the archives lets you check what you downloaded.
 
 ## Linux and macOS: install.sh
@@ -37,7 +37,7 @@ Options, after `sh -s --`:
 - `--prefix /opt/postgrejs` installs to `/opt/postgrejs/bin`.
 - `--systemd` (Linux) also installs the services, described next.
 
-## Running as a systemd service
+## systemd service
 
 ```bash
 curl -fsSL https://www.postgrejs.com/gateway/install.sh | sudo sh -s -- --systemd
@@ -65,7 +65,7 @@ sudo systemctl enable --now postgrejs-gateway
 - A file that holds a password must belong to `postgrejs` and have mode `600`; the programs refuse
   one that other users can read.
 - `systemctl reload postgrejs-gateway` applies most changes without a restart (see
-  [Reloading](./configuration.md#reloading-the-configuration)).
+  [Configuration reload](./configuration.md#configuration-reload)).
 - The services restart after a failure, run with a read-only filesystem and no special
   privileges, and the gateway may still listen on a port below 1024.
 - For the agent, put its registration key in a file named by `key_file`, with the same owner and
@@ -117,7 +117,26 @@ Keep the configuration file itself in a ConfigMap with no passwords in it: a Sec
 the default mode `0644` is readable by everyone, and the gateway refuses a configuration file that
 holds a password and is readable by others.
 
-## Building from source
+## PostgreSQL extension
+
+The [agent inside PostgreSQL](./agents.md#agent-inside-postgresql) is an extension for PostgreSQL
+18 on Linux, downloaded apart from the two programs.
+
+Each release attaches the extension for Linux `x86_64` and `aarch64` as
+`postgrejs_agent-<tag>-pg18-<arch>-linux-gnu.tar.gz`, with a `.sha256` file to check it against.
+Copy `postgrejs_agent.so` into the directory `pg_config --pkglibdir` prints.
+
+To build it yourself, install Rust, libclang and the PostgreSQL 18 server headers (`libclang-dev`,
+`clang` and `postgresql-server-dev-18` on Debian and Ubuntu), then run, in the `gateway` directory
+of [panates/postgrejs](https://github.com/panates/postgrejs):
+
+```bash
+PGRX_PG_CONFIG_PATH=/usr/lib/postgresql/18/bin/pg_config cargo build --release -p postgrejs-agent-extension
+```
+
+This writes `target/release/libpostgrejs_agent.so`; install it as `postgrejs_agent.so`.
+
+## Source build
 
 With a Rust toolchain, clone [panates/postgrejs](https://github.com/panates/postgrejs) and run, in
 its `gateway` directory:
@@ -127,3 +146,32 @@ cargo build --release
 ```
 
 The binaries are written to `target/release/`.
+
+## First run
+
+This runs one gateway in front of one database and connects your app to it. Start the gateway
+with a TLS certificate, the database's address and your page's origin:
+
+```bash
+postgrejs-gateway --listen 0.0.0.0:8443 --upstream 10.0.0.5:5432 \
+  --tls-cert cert.pem --tls-key key.pem \
+  --allow-origin https://app.example.com
+```
+
+Then connect from your app with the gateway's address as the host. Each user logs in with their
+own PostgreSQL role:
+
+```ts
+import { Connection } from 'postgrejs';
+
+const db = new Connection({
+  host: 'wss://gateway.example.com:8443',
+  user: 'alice',
+  password,
+  database: 'shop',
+});
+await db.connect();
+```
+
+Before you open it to the internet, read [Security](./security.md). To keep settings in a file
+instead of flags, see [Configuration](./configuration.md).

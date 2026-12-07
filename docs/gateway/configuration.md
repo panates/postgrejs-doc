@@ -1,5 +1,5 @@
 ---
-sidebar_position: 3
+sidebar_position: 4
 slug: /guides/gateway/configuration
 ---
 
@@ -14,7 +14,7 @@ TOML configuration file. A flag wins over its variable, a variable over the file
 the default. That lets an image ship a file and a deployment change one value with a variable. The
 [Reference](./reference.md) lists every setting under all three names.
 
-## The configuration file
+## Configuration file
 
 Pass the file with `--config` (or `PGGATEWAY_CONFIG`). The gateway reads only that file.
 
@@ -52,6 +52,8 @@ it for each one) names the pages that may connect; a page from any other origin 
 
 ## TLS
 
+### Listener certificates
+
 `[listen.tls]` (`--tls-cert`, `--tls-key`) turns on `wss://`. Give PEM files: the certificate chain
 with the gateway's own certificate first, and the private key. Without them the gateway serves
 plain `ws://`, which is only for development on your own machine; it warns when it listens on any
@@ -63,7 +65,25 @@ place. While the new certificate and key do not yet match, for example when one 
 written and the other not, the gateway logs it and keeps using the old pair. To check more or less
 often, set `[certificates] check_interval` (`--certificate-check-interval`).
 
-## Several databases
+The [agents' port](./agents.md#1-agent-port) takes a certificate and key of its own, under
+`[agents.tls]`.
+
+### State database and monitor URLs
+
+The connections to the state database and to monitor URLs follow the URL's `sslmode`:
+
+- `disable` never uses TLS.
+- `prefer`, the default, uses TLS when the server offers it, and checks the server's certificate
+  only when you give a CA file (`--state-ca-file`, `--monitor-ca-file`).
+- `require` always uses TLS and always checks the certificate and the host name, against the
+  system's certificates or the CA file.
+
+Use `sslmode=require` for any URL that crosses a network you do not control. Over TLS, a SCRAM
+login is also bound to the server's certificate when the server supports it;
+`channel_binding=require` makes the login fail otherwise, and `channel_binding=disable` is needed
+when a TLS proxy sits between the gateway and PostgreSQL.
+
+## Multiple databases
 
 A single `--upstream` sends every login to one server. To put several servers behind one gateway,
 give each an `[[upstream]]` with the database it serves:
@@ -87,8 +107,8 @@ address = "10.0.0.6:5432"
 
 ## Passwords and secrets
 
-Connection strings, such as the [state database](./sessions.md#running-several-gateways)'s or a
-[monitor URL](./sessions.md#locked-and-dropped-roles), can carry a password. Keep them off the
+Connection strings, such as the [state database](#state-database)'s or a
+[monitor URL](#locked-and-dropped-roles), can carry a password. Keep them off the
 command line, where any user of the machine can read them:
 
 - put them in an environment variable, or
@@ -99,7 +119,7 @@ command line, where any user of the machine can read them:
 
 `--help` lists the environment variables but never shows the value of one that holds a URL.
 
-## Reloading the configuration
+## Configuration reload
 
 On `SIGHUP` (`systemctl reload` under systemd) the gateway reads the file again and applies, from
 the next connection on:
@@ -138,7 +158,74 @@ There are no limits by default.
 
 Limits slow down someone guessing passwords; they do not stop them. See [Security](./security.md).
 
-## Behind a load balancer
+## Sessions
+
+A [session](./client-side.md) keeps a user's connections together. These settings decide how long
+it lasts and how it ends.
+
+### Session lifetime
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `--session-idle` | `30m` | A session ends this long after its last connection closed. |
+| `--session-lifetime` | `12h` | A session ends this long after its login, connections open or not. |
+| `--token-lifetime` | `10m` | How long one token is accepted. |
+| `--token-renewal` | `6m` | How often an open connection receives a fresh token. Shorter than the token lifetime. |
+
+Durations take `s`, `m` or `h`. In the configuration file they go under `[sessions]` as `idle`,
+`lifetime`, `token_lifetime` and `token_renewal`.
+
+### Session termination
+
+With a [state database](#state-database), ending a user's sessions is one SQL statement. It closes every connection of
+those sessions on every gateway:
+
+```sql
+delete from gateway.sessions where role = 'alice';
+```
+
+Changing a role's password does not end its sessions. If you change a password and want the old
+sessions gone, delete them as above.
+
+### Locked and dropped roles
+
+A role locked in PostgreSQL (`NOLOGIN`, past its `VALID UNTIL`, or dropped) keeps its open
+connections unless the gateway is told to watch for it. Give it a **monitor URL**, a connection to
+the database it relays to as any role:
+
+```toml
+[[upstream]]
+address = "10.0.0.5:5432"
+monitor_url_file = "/run/secrets/monitor-url"
+```
+
+The gateway then checks the roles every minute (`--monitor-interval`) and ends the sessions of
+roles that can no longer log in. Any role works, since every role can read `pg_roles`. With several
+upstreams, give each its own `monitor_url`. Databases behind an [agent](./agents.md) need none: the
+agent checks for the gateway.
+
+## Multiple gateways
+
+### State database
+
+By default a gateway keeps sessions in its own memory and says so when it starts. Then run only one
+instance: another one would not know its sessions, and a restart ends them all.
+
+To run several gateways, for example behind a load balancer, give them a shared **state
+database** with `--state-url`:
+
+```toml
+[state]
+url_file = "/run/secrets/gateway-state-url"
+```
+
+- Use a database of its own, never the one the gateway relays to. It may live on the same server.
+- The gateway creates its tables there when it starts.
+- A token from one gateway then works on every other.
+- The connection takes TLS from the URL's `sslmode`; see
+  [State database and monitor URLs](#state-database-and-monitor-urls).
+
+### Load balancers
 
 Behind a load balancer every connection seems to come from the balancer, so the log and the limit
 per address see one address. Name the balancers the gateway may believe about the real client:
@@ -159,10 +246,14 @@ proxy_protocol = true
   balancer ends TLS itself and connects to the gateway over `ws://`. A client over its rate then
   gets `429`.
 
-## Logins the server lets in without a password
+### Agents across gateways
 
-By default the gateway refuses a login that PostgreSQL lets in without asking for a password, and
-the client gets the error of a failed login (`28000`). Through the gateway such a server would let
-anyone on the internet in as any role; see [Authentication](./authentication.md#unauthenticated-logins).
-A test setup on a private network can allow it with `--allow-passwordless`
-(`allow_passwordless = true` under `[agents]`); the gateway then warns when it starts.
+With several gateways sharing a [state database](#state-database), an agent
+keeps a tunnel to each of them:
+
+- Give each gateway the address agents can reach it at directly, with
+  `--agents-advertise 10.0.1.7:9443`.
+- Point the agent at one name, for example a load balancer, with `--gateway`. The agent learns the
+  other gateways from the first one and connects to each directly.
+- Every gateway must present a certificate for that one name.
+- A gateway that is shutting down tells its agents first and sends them no new logins.

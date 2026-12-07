@@ -1,5 +1,5 @@
 ---
-sidebar_position: 8
+sidebar_position: 7
 slug: /guides/gateway/monitoring
 ---
 
@@ -27,6 +27,12 @@ connection 3 login as alice to shop failed
 
 The agent takes the same two options (`PGAGENT_LOG_FORMAT`, `PGAGENT_LOG_LEVEL`).
 
+The [agent inside PostgreSQL](./agents.md#agent-inside-postgresql) runs as a background
+worker of the server, and writes to the server's log, each line starting with `postgrejs-agent:`. Errors and
+warnings appear as `WARNING`, the rest as `LOG`, and debug lines when `log_min_messages` is `debug1`
+or lower. The worker does not appear in `pg_stat_activity`. It registers with the gateway as
+`<host>/postgresql-<pid>`, so the gateway's log names its process.
+
 ## Metrics and health checks
 
 ```toml
@@ -42,7 +48,7 @@ Changing it takes a restart.
 |---|---|
 | `/metrics` | Metrics in Prometheus' text format. |
 | `/healthz` | `200` whenever the process is running. Point a liveness check, which restarts a hung process, here. |
-| `/readyz` | `503` with the reason when the gateway should get no new connections: it is shutting down, or its [state database](./sessions.md#running-several-gateways) does not answer within two seconds. Point the load balancer's check here. |
+| `/readyz` | `503` with the reason when the gateway should get no new connections: it is shutting down, or its [state database](./configuration.md#state-database) does not answer within two seconds. Point the load balancer's check here. |
 
 ### Gateway metrics
 
@@ -86,4 +92,4 @@ The agent program takes the same option (`--metrics-listen`, `PGAGENT_METRICS_LI
 - `postgrejs_agent_info{version}`  
   Always 1; the label is the version.
 
-The [agent inside PostgreSQL](./agent-extension.md) serves no metrics: watch PostgreSQL itself.
+The [agent inside PostgreSQL](./agents.md#agent-inside-postgresql) serves no metrics: watch PostgreSQL itself.

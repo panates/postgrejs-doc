@@ -12,7 +12,7 @@ binaries, the container images and the client options these pages describe are n
 3.17.1 or earlier.
 :::
 
-## What is PostgreJS Gateway
+## Introduction
 
 PostgreJS Gateway (`postgrejs-gateway`) is a companion server application for postgrejs, written in
 Rust. It lets postgrejs running in a web browser connect to PostgreSQL. It is a single program that
@@ -39,9 +39,9 @@ the gateway adds is what a relay open to the public needs:
 Nothing changes in the application's code except the `host`, which becomes the gateway's
 `wss://` address.
 
-## How it works
+## Architecture
 
-### A direct connection
+### Direct connection
 
 In the simplest setup the gateway can reach the database over the network, and it opens the
 connection to PostgreSQL itself.
@@ -69,14 +69,13 @@ Each arrow points from the side that opens the connection. A connection goes thr
    PostgreSQL server for that database and connects to it.
 3. PostgreSQL asks for the password, and the exchange passes through the gateway unchanged. If the
    login fails, the gateway closes the connection. See [Authentication](./authentication.md).
-4. After a successful login the gateway opens a session for the user and gives postgrejs a token.
-   postgrejs keeps the token, and its later connections, such as the other connections of a pool
-   or a reconnect, present it and join the same session. Each of them still logs in to
-   PostgreSQL.
+4. After a successful login the gateway opens a [session](./client-side.md) for the user, and the
+   user's later connections, such as the other connections of a pool or a reconnect, join it.
+   Each of them still logs in to PostgreSQL.
 5. From then on the gateway passes queries and results both ways until either side closes the
    connection.
 
-### Through an agent
+### Relayed connection
 
 When the database is in a private network that accepts no connections from outside, the gateway
 cannot connect to it. **postgrejs-agent** turns the direction around: it runs inside that network,
@@ -113,20 +112,18 @@ The steps are the same as above, except for the second one:
   would over a direct connection.
 
 One gateway can serve both kinds of databases: those it reaches directly and those behind agents.
-The agent can also run [inside PostgreSQL](./agent-extension.md) instead of as a program of its
+The agent can also run [inside PostgreSQL](./agents.md#agent-inside-postgresql) instead of as a program of its
 own.
 
-## Where to go next
+## Next steps
 
 | You want to | Read |
 |---|---|
-| Try it with one database | [Quick start](./quick-start.md) |
-| Install the binaries, the systemd services or the container images | [Installing](./installing.md) |
-| Serve several databases, reload settings, use a load balancer, set limits | [Configuration](./configuration.md) |
-| Keep users signed in across reloads, sign them out, end sessions | [Sessions](./sessions.md) |
-| Reach a database that accepts no connections from outside | [Agents](./agents.md) |
-| Understand how users log in, or let later logins skip the password on PostgreSQL 18 | [Authentication](./authentication.md) |
-| Run the agent inside PostgreSQL, with no service of its own | [Agent inside PostgreSQL](./agent-extension.md) |
+| Install the programs, the services, the container images or the PostgreSQL extension, and run a first gateway | [Installing](./installing.md) |
+| Understand how users log in, let later logins skip the password, or log in with an access token | [Authentication](./authentication.md) |
+| Serve several databases, set up TLS and limits, reload settings, tune sessions, run several gateways | [Configuration](./configuration.md) |
+| Reach a database that accepts no connections from outside, with the agent program or inside PostgreSQL | [Agents](./agents.md) |
+| Keep users logged in across reloads, log them out | [Client side](./client-side.md) |
 | Watch it with logs, Prometheus and health checks | [Monitoring](./monitoring.md) |
 | Open it to the internet safely | [Security](./security.md) |
 | Look up a flag, an environment variable or a file setting | [Reference](./reference.md) |

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 10
+sidebar_position: 9
 slug: /guides/gateway/reference
 ---
 
@@ -30,19 +30,19 @@ few have only some of these. A flag wins over its variable, and a variable over 
 - `--certificate-check-interval` · `PGGATEWAY_CERTIFICATE_CHECK_INTERVAL` · file: `[certificates] check_interval`  
   How often certificate files are checked for renewal. Default: `1m`.
 - `--trusted-proxy` · `PGGATEWAY_TRUSTED_PROXY` · file: `[listen] trusted_proxies`  
-  [Load balancers](./configuration.md#behind-a-load-balancer) that may name the client. Default: none.
+  [Load balancers](./configuration.md#load-balancers) that may name the client. Default: none.
 - `--proxy-protocol` · `PGGATEWAY_PROXY_PROTOCOL` · file: `[listen] proxy_protocol`  
   Read the client from a PROXY protocol header. Default: off.
 - `--upstream` · `PGGATEWAY_UPSTREAM` · file: `[[upstream]] address`  
   The PostgreSQL server, as `host:port`. In the file, each `[[upstream]]` may also have a `database`.
 - `--monitor-url` · `PGGATEWAY_MONITOR_URL` · file: `[[upstream]] monitor_url`, `monitor_url_file`  
-  [Watch for locked roles](./sessions.md#locked-and-dropped-roles).
+  [Watch for locked roles](./configuration.md#locked-and-dropped-roles).
 - `--monitor-interval` · `PGGATEWAY_MONITOR_INTERVAL` · file: `[monitor] interval`  
   How often roles are checked. Default: `1m`.
 - `--monitor-ca-file` · `PGGATEWAY_MONITOR_CA_FILE` · file: `[monitor] ca_file`  
   Certificates to check monitor servers against.
 - `--state-url` · `PGGATEWAY_STATE_URL` · file: `[state] url`, `url_file`  
-  The shared [state database](./sessions.md#running-several-gateways).
+  The shared [state database](./configuration.md#state-database).
 - `--state-ca-file` · `PGGATEWAY_STATE_CA_FILE` · file: `[state] ca_file`  
   Certificates to check the state database against.
 - `--token-lifetime` · `PGGATEWAY_TOKEN_LIFETIME` · file: `[sessions] token_lifetime`  
@@ -73,7 +73,7 @@ few have only some of these. A flag wins over its variable, and a variable over 
 - `--agents-tls-cert` · `--agents-tls-key` · `PGGATEWAY_AGENTS_TLS_CERT` · `PGGATEWAY_AGENTS_TLS_KEY` · file: `[agents.tls] cert`, `key`  
   PEM files for the agents' port.
 - `--agents-advertise` · `PGGATEWAY_AGENTS_ADVERTISE` · file: `[agents] advertise`  
-  This gateway's direct address for agents, with [several gateways](./agents.md#several-gateways). Needs a state database.
+  This gateway's direct address for agents, with [multiple gateways](./configuration.md#agents-across-gateways). Needs a state database.
 - `--metrics-listen` · `PGGATEWAY_METRICS_LISTEN` · file: `[metrics] listen`  
   Address for [metrics and health checks](./monitoring.md). Default: none.
 - `--log-format` · `PGGATEWAY_LOG_FORMAT` · file: `[log] format`  
@@ -81,7 +81,7 @@ few have only some of these. A flag wins over its variable, and a variable over 
 - `--log-level` · `PGGATEWAY_LOG_LEVEL` · file: `[log] level`  
   `error`, `warn`, `info` or `debug`. Default: `info`.
 
-`postgrejs-gateway agent-key <database>...` prints a new [registration key](./agents.md#2-create-a-registration-key)
+`postgrejs-gateway agent-key <database>...` prints a new [registration key](./agents.md#2-registration-key)
 and the line for the keys file.
 
 `postgrejs-gateway access-token <role> <database>... [--expires <days or date>]` prints a new
@@ -134,4 +134,4 @@ file.
 The agent's configuration file also starts with `version = 1`. A reload (`SIGHUP`) applies the key,
 the CA file and how often it is checked, and the log level; any other change takes a restart.
 
-The settings of the agent inside PostgreSQL are listed on [its own page](./agent-extension.md#configuring).
+The settings of the agent inside PostgreSQL are listed under [Extension settings](./agents.md#extension-settings).

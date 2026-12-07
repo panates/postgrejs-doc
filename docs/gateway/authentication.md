@@ -1,5 +1,5 @@
 ---
-sidebar_position: 6
+sidebar_position: 3
 slug: /guides/gateway/authentication
 ---
 
@@ -18,7 +18,7 @@ gateway unchanged, with the method `pg_hba.conf` picks for the address the gatew
 connects from.
 
 A login is needed for every connection, not only the first one. After the first login the gateway
-opens a [session](./sessions.md), and the other connections of a pool, a reconnect and, if the
+opens a [session](./client-side.md), and the other connections of a pool, a reconnect and, if the
 token is kept, a reloaded page join it, but each of them still answers PostgreSQL's password
 request. So your app needs the password for as long as it opens connections, unless the database
 is set up for [session tickets](#session-tickets).
@@ -77,9 +77,8 @@ with the password.
 
 ### Setup
 
-These steps use the `postgrejs-agent` program. If the agent runs
-[inside PostgreSQL](./agent-extension.md#session-tickets), follow that page instead: it
-needs no module of its own and no socket.
+These steps use the `postgrejs-agent` program. If the agent runs inside PostgreSQL, follow
+[Extension setup](#extension-setup) instead: it needs no module of its own and no socket.
 
 #### 1. Token route in pg_hba.conf
 
@@ -152,6 +151,25 @@ logins.
 A token login shows up in PostgreSQL's `log_connections`, and `system_user` reads
 `oauth:postgrejs-gateway:<session>` in it. A refused ticket is logged by PostgreSQL with the reason.
 
+### Extension setup
+
+With the [agent inside PostgreSQL](./agents.md#agent-inside-postgresql), session tickets need no
+separate module and no socket: the extension brings its own validator. So name the extension as the validator, both in `pg_hba.conf` and in `postgresql.conf`:
+
+```
+# TYPE  DATABASE  USER  ADDRESS        METHOD
+local   all       all                  oauth issuer="https://gateway.example.com" scope="postgrejs" validator=postgrejs_agent delegate_ident_mapping=1
+host    all       all   127.0.0.1/32   scram-sha-256
+```
+
+```
+oauth_validator_libraries = 'postgrejs_agent'
+postgrejs_agent.token_socket = '/var/run/postgresql'
+postgrejs_agent.backend_address = '127.0.0.1:5432'
+```
+
+[Token route in pg_hba.conf](#1-token-route-in-pg_hbaconf) explains the `pg_hba.conf` line.
+
 ## Access tokens
 
 :::caution Not in a published release yet
@@ -198,7 +216,7 @@ names (`tokens_file` under `[access]` in the configuration file):
 - `--expires` takes a number of days, such as `90d`, or the last day the token works, such as
   `2027-03-07` (UTC). Without it the token does not expire.
 
-To revoke a token, delete its line and [reload](./configuration.md#reloading-the-configuration)
+To revoke a token, delete its line and [reload](./configuration.md#configuration-reload)
 the gateway. The gateway ends the sessions that were opened with that token. With several
 gateways, each needs the same file, and each ends only the sessions it opened itself.
 
@@ -278,6 +296,7 @@ the socket an agent uses, as many container images do, anyone could log in throu
 any role, without a password.
 
 The gateway guards against this: when PostgreSQL lets a login in without asking for anything, the
-gateway refuses it. An agent warns when it starts if its server lets the monitor URL's role in
-without a password. Only on a private test network should you turn the check off with
-`--allow-passwordless`.
+gateway refuses it, and the client gets the error of a failed login (`28000`). An agent warns when
+it starts if its server lets the monitor URL's role in without a password. Only on a private test
+network should you turn the check off, with `--allow-passwordless` (`allow_passwordless = true`
+under `[agents]`); the gateway then warns when it starts.
