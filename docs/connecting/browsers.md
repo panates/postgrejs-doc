@@ -94,16 +94,26 @@ wss.on('connection', ws => {
 
 No other relay has been tested.
 
+## postgrejs-gateway
+
+[postgrejs-gateway](../gateway/index.md) is a relay built for the internet, from the postgrejs
+project. Besides relaying, it checks the page's origin, keeps a session that the page's later
+connections join, limits connections, and reaches databases in a private network through an agent.
+It ships with the next release (3.18.0).
+
 ## Security
 
 **A relay reachable from the internet makes the database reachable from the internet.** Anyone who
 can open the WebSocket can try to log in. PostgreSQL's own authentication still applies to every
-connection, but the server is now exposed to whoever finds the address.
+connection, but the server is now exposed to whoever finds the address. With postgrejs-gateway, see
+its [Security](../gateway/security.md) page.
 
 **Credentials in a browser belong to whoever runs the browser.** A password compiled into a page is
 visible to every visitor. A browser connection fits when each user signs in with their own
 PostgreSQL role and the database's grants and row-level security decide what they may see. It does
-not fit a shared application role; keep those queries on a server.
+not fit a shared application role; keep those queries on a server. With postgrejs-gateway, an
+application that already signs its users in can give the page an
+[access token](../gateway/authentication.md#logging-in-with-an-access-token) instead of a password.
 
 **Encrypt with `wss://`.** A `wss://` address encrypts everything between the browser and the relay,
 with the same TLS that protects an `https:` page. PostgreSQL's own TLS settings are not used over a
