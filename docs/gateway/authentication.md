@@ -6,11 +6,11 @@ slug: /guides/gateway/authentication
 # Authentication
 
 :::caution Not in a published release yet
-postgrejs-gateway ships with postgrejs 3.18.0, which is not released yet. Sign-in without a
-password also needs PostgreSQL 18 and an [agent](./agents.md).
+postgrejs-gateway ships with postgrejs 3.18.0, which is not released yet. Session tickets
+also need PostgreSQL 18 and an [agent](./agents.md).
 :::
 
-## How users log in
+## Overview
 
 The gateway has no users of its own. Each user logs in with their own PostgreSQL role, and
 PostgreSQL checks the password as it does for any client: the login messages pass through the
@@ -20,24 +20,24 @@ connects from.
 A login is needed for every connection, not only the first one. After the first login the gateway
 opens a [session](./sessions.md), and the other connections of a pool, a reconnect and, if the
 token is kept, a reloaded page join it, but each of them still answers PostgreSQL's password
-request. So the page needs the password for as long as it opens connections, unless the database
-is set up for [sign-in without a password](#sign-in-without-a-password).
+request. So your app needs the password for as long as it opens connections, unless the database
+is set up for [session tickets](#session-tickets).
 
-On PostgreSQL 18, the first login can also do without the password: the page presents an
-[access token](#logging-in-with-an-access-token) instead, made by the gateway or issued by your
+On PostgreSQL 18, the first login can also do without the password: your app presents an
+[access token](#access-tokens) instead, made by the gateway or issued by your
 identity provider.
 
 SCRAM logins work as usual, but without channel binding, because TLS ends at the gateway.
 
-## The password in the application
+## Database credentials
 
-### Who should log in from a browser
+### Per-user roles
 
 A password built into a page is visible to every visitor. A browser connection fits when each user
-signs in with their own PostgreSQL role, and grants and row-level security decide what they may
+logs in with their own PostgreSQL role, and grants and row-level security decide what they may
 see. It does not fit a shared application role: keep those queries on a server.
 
-### Asking for the password only when needed
+### On-demand passwords
 
 `password` can be a function. postgrejs calls it only when the server actually asks for a
 password, so the application can ask the user, or read the password from wherever it keeps it, at
@@ -51,16 +51,16 @@ const db = new Pool({
 });
 ```
 
-With [sign-in without a password](#sign-in-without-a-password) working, the function is called only
+With [session tickets](#session-tickets) working, the function is called only
 for the first login of a session and after the session has ended, so the application need not keep
 the password in memory at all.
 
-## Sign-in without a password
+## Session tickets
 
 On PostgreSQL 18, with the database behind an [agent](./agents.md), the later logins of a session
-can skip the password: after the first login, connections sign in with the session alone.
+can skip the password: after the first login, connections log in with the session alone.
 
-### How it works
+### Ticket flow
 
 PostgreSQL 18 can accept a login with a token (`oauth` authentication) and ask a **validator
 module** whether the token is good.
@@ -75,13 +75,13 @@ Nothing changes in the browser. If a token login fails for any reason, for examp
 not loaded or the agent was restarted, the gateway logs a warning and logs in again the usual way,
 with the password.
 
-### Setting it up
+### Setup
 
 These steps use the `postgrejs-agent` program. If the agent runs
-[inside PostgreSQL](./agent-extension.md#sign-in-without-a-password), follow that page instead: it
+[inside PostgreSQL](./agent-extension.md#session-tickets), follow that page instead: it
 needs no module of its own and no socket.
 
-#### 1. Give token logins their own route in pg_hba.conf
+#### 1. Token route in pg_hba.conf
 
 `pg_hba.conf` picks the login method by how a connection arrives, so token logins need a route of
 their own, for example the Unix socket, while everything else stays on TCP:
@@ -97,7 +97,7 @@ host    all       all   127.0.0.1/32   scram-sha-256
 - `delegate_ident_mapping=1` lets the module decide which role the login becomes.
 - Whoever can reach this route can only present tickets, which are useless without the agent.
 
-#### 2. Install the validator module
+#### 2. Validator module
 
 Each release attaches the module, `postgrejs_gateway`, for PostgreSQL 18 on Linux `x86_64` and
 `aarch64`, with a `.sha256` file to check it against. Copy `postgrejs_gateway.so` into the
@@ -115,7 +115,7 @@ make PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config
 sudo make install PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config
 ```
 
-#### 3. Load it
+#### 3. Server configuration
 
 Add to `postgresql.conf` and reload the server; no restart is needed:
 
@@ -124,7 +124,7 @@ oauth_validator_libraries = 'postgrejs_gateway'
 postgrejs_gateway.agent_socket = '/run/postgrejs-agent/validator.sock'
 ```
 
-#### 4. Tell the agent about the route
+#### 4. Agent options
 
 ```bash
 PGAGENT_KEY=pgak_... postgrejs-agent --gateway wss://gateway.example.com:9443 \
@@ -143,7 +143,7 @@ PGAGENT_KEY=pgak_... postgrejs-agent --gateway wss://gateway.example.com:9443 \
 - In the agent's configuration file these are `token_socket` or `token_address` under
   `[backend]`, and `socket`, `group` and `uid` under `[validator]`.
 
-#### 5. Check that it works
+#### 5. Verification
 
 When it starts, the agent tries a token login and logs `token logins go through ...` when it
 succeeds. If the route asks for something else, the agent logs a warning and works without token
@@ -152,23 +152,23 @@ logins.
 A token login shows up in PostgreSQL's `log_connections`, and `system_user` reads
 `oauth:postgrejs-gateway:<session>` in it. A refused ticket is logged by PostgreSQL with the reason.
 
-## Logging in with an access token
+## Access tokens
 
 :::caution Not in a published release yet
 Access tokens need postgrejs 3.18.0, and a gateway and an agent from a release that comes after
 it. None of them is released yet.
 :::
 
-The first login of a session normally answers PostgreSQL's password request, so the page needs the
-role's password. With an access token it does not. The page presents the token, the gateway checks
+The first login of a session normally answers PostgreSQL's password request, so your app needs the
+role's password. With an access token it does not. Your app presents the token, the gateway checks
 it and finds the role, and the login goes through the agent's
-[token route](#sign-in-without-a-password), where PostgreSQL lets it in as that role. No password
+[token route](#session-tickets), where PostgreSQL lets it in as that role. No password
 is asked for or sent.
 
 From then on the session is like any other: its other connections join it, and it ends the same
 ways. It does not end when the access token expires.
 
-Access tokens need the same setup as [sign-in without a password](#setting-it-up):
+Access tokens need the same setup as [session tickets](#setup):
 PostgreSQL 18 behind an agent that takes token logins. A login with an access token to a database
 that no such agent serves is refused with `28000`, as is any token the gateway does not accept.
 The gateway's log says why, and never shows the token. A login that names no database goes to the
@@ -176,7 +176,7 @@ database named like the token's role, as PostgreSQL's own default does.
 
 The token comes from the gateway itself or from your identity provider.
 
-### Tokens the gateway makes
+### Gateway-issued tokens
 
 For a kiosk, an internal tool or a script, with no identity provider:
 
@@ -202,7 +202,7 @@ To revoke a token, delete its line and [reload](./configuration.md#reloading-the
 the gateway. The gateway ends the sessions that were opened with that token. With several
 gateways, each needs the same file, and each ends only the sessions it opened itself.
 
-### Tokens from an identity provider
+### Identity provider tokens
 
 When the application already signs its users in with OpenID Connect (Keycloak, Auth0, Entra ID or
 any provider that publishes its keys), the access token the application holds can log in to the
@@ -234,7 +234,7 @@ again every hour, or sooner when a token is signed with a key it does not know. 
 `RS256`, `ES256` or `EdDSA` are accepted. A change to `[[access.oidc]]` takes effect when the
 gateway restarts, not on a reload.
 
-### Roles a token cannot log in as
+### Restricted roles
 
 An access token works for whoever holds it, and an identity provider's tokens are passed around
 more freely than database passwords. So the agent refuses an access token's login, with `28000`,
@@ -249,7 +249,7 @@ cannot check. A role that needs one of those attributes logs in with its passwor
 only when the token logs in: a role made a superuser later keeps the session it already has until
 that session ends.
 
-### In the application
+### Client configuration
 
 `accessToken` takes the token, or a function that returns one:
 
@@ -271,7 +271,7 @@ const db = new Pool({
 - postgrejs sends the token only to a `ws://` or `wss://` host; `connect()` throws with any other,
   so the token never reaches a PostgreSQL server directly.
 
-## Logins without any password
+## Unauthenticated logins
 
 If `pg_hba.conf` says `trust` for the address the gateway connects from, or `trust` or `peer` for
 the socket an agent uses, as many container images do, anyone could log in through the gateway as

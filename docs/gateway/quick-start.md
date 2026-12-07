@@ -20,7 +20,7 @@ This runs one gateway in front of one database and connects a page to it.
      --allow-origin https://app.example.com
    ```
 
-3. Connect from the page with the gateway's address as the host. Each user signs in with their own
+3. Connect from the page with the gateway's address as the host. Each user logs in with their own
    PostgreSQL role:
 
    ```ts

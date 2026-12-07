@@ -108,7 +108,7 @@ the next connection on:
 - the limits and the trusted load balancers,
 - the TLS certificates,
 - the agents' registration keys,
-- the [access token file](./authentication.md#tokens-the-gateway-makes),
+- the [access token file](./authentication.md#gateway-issued-tokens),
 - how often roles are checked, and
 - the log level.
 
@@ -163,6 +163,6 @@ proxy_protocol = true
 
 By default the gateway refuses a login that PostgreSQL lets in without asking for a password, and
 the client gets the error of a failed login (`28000`). Through the gateway such a server would let
-anyone on the internet in as any role; see [Authentication](./authentication.md#logins-without-any-password).
+anyone on the internet in as any role; see [Authentication](./authentication.md#unauthenticated-logins).
 A test setup on a private network can allow it with `--allow-passwordless`
 (`allow_passwordless = true` under `[agents]`); the gateway then warns when it starts.

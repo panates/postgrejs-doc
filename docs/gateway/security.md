@@ -28,12 +28,12 @@ address.
 If `pg_hba.conf` says `trust` for the address the gateway connects from, or `trust` or `peer` for
 the socket an agent uses, anyone could log in through the gateway as any role. The gateway refuses
 such logins unless you turn the check off with `--allow-passwordless`, which belongs only on a
-private test network. See [Logins without any password](./authentication.md#logins-without-any-password).
+private test network. See [Unauthenticated logins](./authentication.md#unauthenticated-logins).
 
 ## Credentials in the browser
 
-A password built into a page is visible to every visitor, so each user should sign in with their
-own role; see [Who should log in from a browser](./authentication.md#who-should-log-in-from-a-browser).
+A password built into a page is visible to every visitor, so each user should log in with their
+own role; see [Per-user roles](./authentication.md#per-user-roles).
 
 A [token kept in `sessionStorage`](./sessions.md#staying-signed-in-across-a-page-reload) can be read
 by any script in the page.

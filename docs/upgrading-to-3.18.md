@@ -50,7 +50,7 @@ The new types are exported along with `DebugEvent` and `PoolErrorInfo`.
   connections through postgrejs-gateway; see [Gateway: Sessions](./gateway/sessions.md) and
   [Error Handling](./reliability/error-handling.md#a-session-the-gateway-ended).
 - `accessToken`, to log in through postgrejs-gateway with an access token instead of a password;
-  see [Gateway: Authentication](./gateway/authentication.md#logging-in-with-an-access-token).
+  see [Gateway: Authentication](./gateway/authentication.md#access-tokens).
 - `PgDateStyle`, `CopyRow` and `CopyRowSource` are exported.
 - `stringifyValueForSQL()`, `stringifyArrayForSQL()`, `debugLogger` and `DebugLogger` are deprecated.
 

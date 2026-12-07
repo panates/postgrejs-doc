@@ -60,11 +60,11 @@ few have only some of these. A flag wins over its variable, and a variable over 
 - `--handshakes-per-second-per-address` · `PGGATEWAY_HANDSHAKES_PER_SECOND_PER_ADDRESS` · file: `[limits] handshakes_per_second_per_address`  
   New connections per second from one address. Default: no limit.
 - `--allow-passwordless` · `PGGATEWAY_ALLOW_PASSWORDLESS` · file: `[agents] allow_passwordless`  
-  Let in [logins without any password](./authentication.md#logins-without-any-password). Default: off.
+  Let in [unauthenticated logins](./authentication.md#unauthenticated-logins). Default: off.
 - `--access-tokens-file` · `PGGATEWAY_ACCESS_TOKENS_FILE` · file: `[access] tokens_file`  
-  The [access tokens](./authentication.md#tokens-the-gateway-makes) the gateway made. Default: none.
+  The [access tokens](./authentication.md#gateway-issued-tokens) the gateway made. Default: none.
 - file: `[[access.oidc]]` `issuer`, `audience`, `role_claim`, `roles`, `databases`, `ca_file`  
-  An [identity provider](./authentication.md#tokens-from-an-identity-provider) whose tokens log in.
+  An [identity provider](./authentication.md#identity-provider-tokens) whose tokens log in.
   File only; repeat the block for each issuer.
 - `--agents-listen` · `PGGATEWAY_AGENTS_LISTEN` · file: `[agents] listen`  
   Address for [agents](./agents.md). Needs a registration keys file.
@@ -85,7 +85,7 @@ few have only some of these. A flag wins over its variable, and a variable over 
 and the line for the keys file.
 
 `postgrejs-gateway access-token <role> <database>... [--expires <days or date>]` prints a new
-[access token](./authentication.md#tokens-the-gateway-makes) and the line for the access token
+[access token](./authentication.md#gateway-issued-tokens) and the line for the access token
 file.
 
 ## postgrejs-agent
@@ -115,7 +115,7 @@ file.
 - `--monitor-ca-file` · `PGAGENT_MONITOR_CA_FILE` · file: `[backend] monitor_ca_file`  
   Certificates to check the monitor server against.
 - `--backend-token-socket` · `PGAGENT_BACKEND_TOKEN_SOCKET` · file: `[backend] token_socket`  
-  The route for [token logins](./authentication.md#sign-in-without-a-password).
+  The route for [token logins](./authentication.md#session-tickets).
 - `--backend-token-address` · `PGAGENT_BACKEND_TOKEN_ADDRESS` · file: `[backend] token_address`  
   The token route as `host:port`.
 - `--validator-socket` · `PGAGENT_VALIDATOR_SOCKET` · file: `[validator] socket`  

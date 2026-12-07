@@ -15,7 +15,7 @@ The [agent](./agents.md) can also run inside PostgreSQL, as a background worker 
 
 - PostgreSQL starts it with the server, restarts it five seconds after a failure, and stops it with
   the server. There is no service to install.
-- [Sign-in without a password](./authentication.md#sign-in-without-a-password) needs no separate module and no socket: the
+- [Session tickets](./authentication.md#session-tickets) need no separate module and no socket: the
   extension brings its own validator.
 - It runs the same code as the `postgrejs-agent` program, and the gateway treats it the same way.
 
@@ -70,7 +70,7 @@ A server reload applies every setting except `max_tickets`. The key file, `ca_fi
 `certificate_check_interval` and `log_min_messages` are applied in place; any other change restarts
 the worker five seconds later. Settings with errors change nothing and are logged.
 
-## Sign-in without a password
+## Session tickets
 
 Name the extension as the validator, both in `pg_hba.conf` and in `postgresql.conf`:
 
@@ -86,7 +86,7 @@ postgrejs_agent.token_socket = '/var/run/postgresql'
 postgrejs_agent.backend_address = '127.0.0.1:5432'
 ```
 
-[Sign-in without a password](./authentication.md#1-give-token-logins-their-own-route-in-pg_hbaconf) explains the `pg_hba.conf` line.
+[Token route in pg_hba.conf](./authentication.md#1-token-route-in-pg_hbaconf) explains the `pg_hba.conf` line.
 
 ## Logs
 

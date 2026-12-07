@@ -17,7 +17,7 @@ token, a reloaded page. postgrejs handles the token by itself; the application d
 
 Joining a session does not skip PostgreSQL's login: each connection still answers the server's
 password request, unless the database is set up for
-[sign-in without a password](./authentication.md#sign-in-without-a-password).
+[session tickets](./authentication.md#session-tickets).
 
 ## In the application
 

@@ -70,7 +70,7 @@ sudo systemctl enable --now postgrejs-gateway
   privileges, and the gateway may still listen on a port below 1024.
 - For the agent, put its registration key in a file named by `key_file`, with the same owner and
   mode. The agent's service also has the directory `/run/postgrejs-agent` for
-  [sign-in without a password](./authentication.md#sign-in-without-a-password).
+  [session tickets](./authentication.md#session-tickets).
 
 ## Windows
 

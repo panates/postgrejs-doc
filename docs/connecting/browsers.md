@@ -109,11 +109,11 @@ connection, but the server is now exposed to whoever finds the address. With pos
 its [Security](../gateway/security.md) page.
 
 **Credentials in a browser belong to whoever runs the browser.** A password compiled into a page is
-visible to every visitor. A browser connection fits when each user signs in with their own
+visible to every visitor. A browser connection fits when each user logs in with their own
 PostgreSQL role and the database's grants and row-level security decide what they may see. It does
 not fit a shared application role; keep those queries on a server. With postgrejs-gateway, an
 application that already signs its users in can give the page an
-[access token](../gateway/authentication.md#logging-in-with-an-access-token) instead of a password.
+[access token](../gateway/authentication.md#access-tokens) instead of a password.
 
 **Encrypt with `wss://`.** A `wss://` address encrypts everything between the browser and the relay,
 with the same TLS that protects an `https:` page. PostgreSQL's own TLS settings are not used over a
