@@ -115,7 +115,7 @@ const config: Config = {
           className: 'navbar-item-gateway',
         },
         {
-          label: 'v3.17.0',
+          label: 'v3.18.0',
           position: 'right',
           href: 'https://www.npmjs.com/package/postgrejs',
           className: 'navbar-version-badge',
