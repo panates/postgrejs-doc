@@ -108,6 +108,13 @@ const config: Config = {
           className: 'navbar-item-docs',
         },
         {
+          label: 'Gateway',
+          position: 'left',
+          to: '/docs/guides/gateway',
+          activeBasePath: 'docs/guides/gateway',
+          className: 'navbar-item-gateway',
+        },
+        {
           label: 'v3.17.0',
           position: 'right',
           href: 'https://www.npmjs.com/package/postgrejs',
