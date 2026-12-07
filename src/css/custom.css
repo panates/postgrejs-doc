@@ -134,6 +134,9 @@ html[data-theme='dark'] .header--github-link:before {
 .header--code-wiki-link:before {
   background-image: url('/img/code-wiki.svg');
 }
+html[data-theme='dark'] .header--code-wiki-link:before {
+  background-image: url('/img/code-wiki-white.svg');
+}
 
 /* ─── Search bar & modal ────────────────────────────────────────────────────── */
 
