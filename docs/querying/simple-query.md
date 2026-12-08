@@ -26,7 +26,7 @@ console.log(result.results.map(r => r.command)); // ['BEGIN', 'UPDATE', 'UPDATE'
 
 ## Multi-statement scripts
 
-A single `execute()` call can carry any number of semicolon-separated statements. The server runs them in order, in a single implicit transaction unless your script starts its own `BEGIN`/`END`. The returned [`ScriptResult`](../api/interfaces/script-result.md) reports one [`CommandResult`](../api/interfaces/command-result.md) per statement:
+A single `execute()` call can carry any number of semicolon-separated statements. The server runs them in order, in a single implicit transaction unless your script starts its own `BEGIN`/`END`. The returned [`ScriptResult`](../reference/interfaces/ScriptResult.md) reports one [`CommandResult`](../reference/interfaces/CommandResult.md) per statement:
 
 ```ts
 const result = await connection.execute('select 1; select 2;');
@@ -105,7 +105,7 @@ For anything that takes user-supplied values, prefer [`query()`](./extended-quer
 A caller that already knows which shape its SQL is just picks the right method. Something that
 takes SQL from somewhere else and has to hand it to one of the two — an ORM adapter, a migration
 runner, a REPL — can't: nothing on the wire says how many statements a string holds until the
-server has already parsed it, which is too late to have chosen the protocol. [`isMultiStatement(sql)`](../api/functions/is-multi-statement.md)
+server has already parsed it, which is too late to have chosen the protocol. [`isMultiStatement(sql)`](../reference/functions/isMultiStatement.md)
 answers that in advance, from the SQL text alone:
 
 ```ts
@@ -116,7 +116,7 @@ const result = isMultiStatement(sql) ? await connection.execute(sql) : await con
 
 ## See also
 
-- [`ScriptResult`](../api/interfaces/script-result.md), [`CommandResult`](../api/interfaces/command-result.md), [`ScriptExecuteOptions`](../api/interfaces/script-execute-options.md) reference
-- [`isMultiStatement()`](../api/functions/is-multi-statement.md) reference
+- [`ScriptResult`](../reference/interfaces/ScriptResult.md), [`CommandResult`](../reference/interfaces/CommandResult.md), [`ScriptExecuteOptions`](../reference/interfaces/ScriptExecuteOptions.md) reference
+- [`isMultiStatement()`](../reference/functions/isMultiStatement.md) reference
 - [Extended Query](./extended-query.md)
 - [The `sql` Template Tag](./sql-tag.md)

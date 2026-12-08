@@ -320,7 +320,7 @@ runs every row of the table below through both dialects in a test.
 | `numeric` | `"12.34"` | `12.34` |
 | `money` | `"$12.34"` | `12.34` |
 | `time` | `"10:20:30"` | a `Date` |
-| `int4range` and the rest of the family | `"[1,5)"` | a [`Range`](../api/classes/range.md) |
+| `int4range` and the rest of the family | `"[1,5)"` | a [`Range`](../reference/classes/Range.md) |
 | `point`, `circle` | plain objects | `Point`, `Circle` — same fields |
 | `box`, `line`, `lseg`, `path`, `polygon` | the text literal | their own classes |
 
@@ -359,7 +359,7 @@ await sql`select ${5} + 1 as v`.execute(db); // 6 — the context decides
 
 ### Errors
 
-Errors are [`DatabaseError`](../api/classes/database-error.md), not `pg`'s. The PostgreSQL `code`
+Errors are [`DatabaseError`](../reference/classes/DatabaseError.md), not `pg`'s. The PostgreSQL `code`
 (`23505`, `42P01`) is the same and is what to match on; `instanceof` against `pg`'s class doesn't
 hold.
 

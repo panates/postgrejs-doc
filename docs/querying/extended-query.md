@@ -23,7 +23,7 @@ console.log(result.rows);      // [{ id: 1, given_name: 'Wynne', ... }]
 console.log(result.rowsAffected);
 ```
 
-The result is a [`QueryResult`](../api/interfaces/query-result.md) — it extends [`CommandResult`](../api/interfaces/command-result.md) (`command`, `fields`, `rows`, `rowType`, `executeTime`, `rowsAffected`, `rowCount`, `suspended`) and adds an optional `cursor`, present only when `options.cursor` is `true`.
+The result is a [`QueryResult`](../reference/interfaces/QueryResult.md) — it extends [`CommandResult`](../reference/interfaces/CommandResult.md) (`command`, `fields`, `rows`, `rowType`, `executeTime`, `rowsAffected`, `rowCount`, `suspended`) and adds an optional `cursor`, present only when `options.cursor` is `true`.
 
 ## Parameters
 
@@ -48,7 +48,7 @@ await connection.query('select id, name from countries', { objectRows: true });
 // rows: [{ id: 'CA', name: 'Canada' }, ...]
 ```
 
-`rowDecoder: 'object'` does the same thing as `objectRows: true` — `objectRows` is deprecated in its favor, though it keeps working unchanged. `rowDecoder` also accepts a [`RowDecoder`](../api/classes/row-decoder.md) subclass to take over row decoding entirely, e.g. for lazy per-cell decoding. See [Custom Row Decoding](./row-decoder.md).
+`rowDecoder: 'object'` does the same thing as `objectRows: true` — `objectRows` is deprecated in its favor, though it keeps working unchanged. `rowDecoder` also accepts a [`RowDecoder`](../reference/classes/RowDecoder.md) subclass to take over row decoding entirely, e.g. for lazy per-cell decoding. See [Custom Row Decoding](./row-decoder.md).
 
 ## `columnFormat`
 
@@ -66,12 +66,12 @@ Binary is the default (`DataFormat.binary`) and is generally faster to decode. p
 
 ## `QueryOptions` reference
 
-The full option list — `params`, `objectRows`, `rowDecoder`, `columnFormat`, `cursor`, `fetchCount`, `autoCommit`, `rollbackOnError`, `utcDates`, `signal`, `typeMap`, `fetchAsString`, `asyncErrorHandling` — is documented in [`QueryOptions`](../api/interfaces/query-options.md). Notable ones:
+The full option list — `params`, `objectRows`, `rowDecoder`, `columnFormat`, `cursor`, `fetchCount`, `autoCommit`, `rollbackOnError`, `utcDates`, `signal`, `typeMap`, `fetchAsString`, `asyncErrorHandling` — is documented in [`QueryOptions`](../reference/interfaces/QueryOptions.md). Notable ones:
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `autoCommit` | `boolean` | `true` | Whether to run the statement in auto-commit mode. |
-| `cursor` | `boolean` | `false` | Return a [`Cursor`](../api/classes/cursor.md) on `result.cursor` instead of eagerly fetching rows into `result.rows`. |
+| `cursor` | `boolean` | `false` | Return a [`Cursor`](../reference/classes/Cursor.md) on `result.cursor` instead of eagerly fetching rows into `result.rows`. |
 | `fetchCount` | `number` | `0` (unlimited) for `query()`, `100` per batch for a `Cursor` | Maximum rows to fetch — see [below](#fetchcount-and-suspended-results). |
 | `prepare` | `boolean` | the connection's own setting (`true`) | Overrides the connection's `prepare` setting for this call — see [Automatic Statement Caching](#automatic-statement-caching). |
 | `rowDecoder` | `'array' \| 'object' \| RowDecoder` | `'array'` | How a row's raw wire data becomes a value — see above. |
@@ -79,7 +79,7 @@ The full option list — `params`, `objectRows`, `rowDecoder`, `columnFormat`, `
 | `utcDates` | `boolean` | `false` | Decode dates/timestamps in UTC instead of system time offset. |
 | `signal` | `AbortSignal` | — | Cancels the running statement on the server when the signal fires. |
 
-See [`QueryOptions`](../api/interfaces/query-options.md) for the complete table.
+See [`QueryOptions`](../reference/interfaces/QueryOptions.md) for the complete table.
 
 ### `fetchCount` and suspended results
 
@@ -113,7 +113,7 @@ omitting it.
 
 ## Cursors
 
-Pass `cursor: true` to get back a [`Cursor`](../api/classes/cursor.md) instead of eagerly buffering every row. Large result sets need one. See [Cursors](./cursors.md).
+Pass `cursor: true` to get back a [`Cursor`](../reference/classes/Cursor.md) instead of eagerly buffering every row. Large result sets need one. See [Cursors](./cursors.md).
 
 ## Automatic Statement Caching
 
@@ -127,7 +127,7 @@ await connection.query('select * from customers where id = $1', { params: [2] })
 await connection.query('select * from customers where id = $1', { params: [3] }); // Bind + Execute
 ```
 
-It's on by default, controlled by `prepare` on [`DatabaseConnectionParams`](../api/interfaces/database-connection-params.md) (per connection) or [`QueryOptions`](../api/interfaces/query-options.md) (per call, overriding the connection's setting):
+It's on by default, controlled by `prepare` on [`DatabaseConnectionParams`](../reference/interfaces/DatabaseConnectionParams.md) (per connection) or [`QueryOptions`](../reference/interfaces/QueryOptions.md) (per call, overriding the connection's setting):
 
 ```ts
 const connection = new Connection({ prepare: false }); // never cache on this connection
@@ -165,7 +165,7 @@ Statements can be `sql` tag output, plain SQL strings, or `{ sql, params, paramT
 The single `Sync` carries the same three consequences as `executeBatch()`:
 
 - **One shared transaction.** Unless an explicit transaction is already open, the statements commit or roll back together.
-- **A failing statement stops the rest.** PostgreSQL discards everything between an error and the `Sync`, so statements after a rejected one never run. The thrown [`DatabaseError`](../api/classes/database-error.md) carries `failedIndex`, naming which statement the server actually rejected.
+- **A failing statement stops the rest.** PostgreSQL discards everything between an error and the `Sync`, so statements after a rejected one never run. The thrown [`DatabaseError`](../reference/classes/DatabaseError.md) carries `failedIndex`, naming which statement the server actually rejected.
 - **No statement can see another's results.** They're all sent before any reply arrives, so anything conditional on an earlier statement's output belongs in a separate call.
 
 `fetchCount` doesn't apply and `cursor: true` throws, for the same reason as `executeBatch()`: every statement must run to completion under the shared `Sync`, with no portal left over to fetch from afterward.
@@ -186,7 +186,7 @@ as a harmless empty result for the same input.
 
 ## See also
 
-- [`QueryResult`](../api/interfaces/query-result.md), [`QueryOptions`](../api/interfaces/query-options.md) reference
+- [`QueryResult`](../reference/interfaces/QueryResult.md), [`QueryOptions`](../reference/interfaces/QueryOptions.md) reference
 - [Simple Query](./simple-query.md)
 - [Query Parameters & Type Casting](./query-parameters.md)
 - [Cursors](./cursors.md)

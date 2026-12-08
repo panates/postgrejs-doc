@@ -80,7 +80,7 @@ new DataSource({
 
 | Option | Default | What it does |
 |:---|:---|:---|
-| `decoding` | `'pg'` | `'native'` gives `postgrejs`'s own richer values instead of `pg`'s — a [`Numeric`](../api/classes/numeric.md) that keeps every digit, a `BigInt` past 2^53, typed geometric and [`Range`](../api/classes/range.md) classes. Opt in only if you know the code reading those rows: TypeORM has no hydration branch for a `numeric` column, so a `Numeric` reaches the user where a string was expected |
+| `decoding` | `'pg'` | `'native'` gives `postgrejs`'s own richer values instead of `pg`'s — a [`Numeric`](../reference/classes/Numeric.md) that keeps every digit, a `BigInt` past 2^53, typed geometric and [`Range`](../reference/classes/Range.md) classes. Opt in only if you know the code reading those rows: TypeORM has no hydration branch for a `numeric` column, so a `Numeric` reaches the user where a string was expected |
 | `fetchAsString` | | Extra OIDs to ask the server for as text, on top of the list `'pg'` mode already uses. An entry is an OID or `{ oid, arrays: false }`, which asks for a scalar without its array columns |
 | `prepare` | `postgrejs`'s default | `false` for PgBouncer in transaction pooling mode before 1.21, where a named statement doesn't survive to the next call. It turns off the one mechanism measured separately below |
 | `normalizeErrors` | `true` | Makes a caught error look like `pg`'s: the caret diagram out of `message`, `position` as a string. The structured fields are identical either way |
@@ -257,7 +257,7 @@ into a `point` again, so a value read through `pg` can't be passed back as a par
 
 Both reject the in-flight query and both emit `'error'` on the client, so a handler written for
 `pg` keeps working. The SQLSTATE differs — `pg` reports the server's own `57P01`, this reports
-`08006` for the connection itself (a [`ConnectionLostError`](../api/classes/connection-lost-error.md))
+`08006` for the connection itself (a [`ConnectionLostError`](../reference/classes/ConnectionLostError.md))
 — and the error here carries `processID`.
 
 The pool is the other half. `pg` raises nothing there; `postgrejs` reports a lost pooled

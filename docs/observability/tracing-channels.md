@@ -40,8 +40,8 @@ diagnosticsChannel.tracingChannel('postgrejs:query').subscribe({
 ```
 
 postgrejs also exports the same channel objects, typed with their context, as
-[`tracingChannels`](../api/channels/tracing-channels.md) and
-[`poolChannels`](../api/channels/pool-channels.md) (the API pages list each channel's key):
+[`tracingChannels`](../reference/variables/tracingChannels.md) and
+[`poolChannels`](../reference/variables/poolChannels.md) (the API pages list each channel's key):
 
 ```ts
 import { tracingChannels } from 'postgrejs';
@@ -72,15 +72,15 @@ operation. A tracer uses this to keep the operation's span current while it runs
 
 | Channel                       | Published for                                                                                     | Context                                                                                     |
 |:------------------------------|:--------------------------------------------------------------------------------------------------|:--------------------------------------------------------------------------------------------|
-| `postgrejs:query`             | one `query()`, on a connection or a pool                                                          | [`QueryTraceContext`](../api/channels/tracing-channels.md#querytracecontext)                 |
-| `postgrejs:execute`           | one `execute()` (Simple Query, a whole script), and each transaction command                      | [`ExecuteTraceContext`](../api/channels/tracing-channels.md#executetracecontext)             |
-| `postgrejs:prepare`           | one `prepare()`, and the column lookup of a `copyFromRows()`                                      | [`PrepareTraceContext`](../api/channels/tracing-channels.md#preparetracecontext)             |
-| `postgrejs:statement:execute` | one `execute()` or `executeBatch()` of a prepared statement                                       | [`StatementExecuteTraceContext`](../api/channels/tracing-channels.md#statementexecutetracecontext) |
-| `postgrejs:pipeline`          | one `pipeline()`, all of its statements                                                           | [`PipelineTraceContext`](../api/channels/tracing-channels.md#pipelinetracecontext)           |
-| `postgrejs:cursor:fetch`      | each batch a cursor reads                                                                         | [`CursorFetchTraceContext`](../api/channels/tracing-channels.md#cursorfetchtracecontext)     |
-| `postgrejs:copy`              | one `copyTo()`, `copyFrom()` or `copyFromRows()`                                                  | [`CopyTraceContext`](../api/channels/tracing-channels.md#copytracecontext)                   |
-| `postgrejs:pool:acquire`      | the wait for a pooled connection, opening a new one included                                      | [`PoolAcquireTraceContext`](../api/channels/tracing-channels.md#poolacquiretracecontext)     |
-| `postgrejs:connect`           | opening a connection: socket, TLS, authentication, startup                                        | [`ConnectTraceContext`](../api/channels/tracing-channels.md#connecttracecontext)             |
+| `postgrejs:query`             | one `query()`, on a connection or a pool                                                          | [`QueryTraceContext`](../reference/interfaces/QueryTraceContext.md)                 |
+| `postgrejs:execute`           | one `execute()` (Simple Query, a whole script), and each transaction command                      | [`ExecuteTraceContext`](../reference/interfaces/ExecuteTraceContext.md)             |
+| `postgrejs:prepare`           | one `prepare()`, and the column lookup of a `copyFromRows()`                                      | [`PrepareTraceContext`](../reference/interfaces/PrepareTraceContext.md)             |
+| `postgrejs:statement:execute` | one `execute()` or `executeBatch()` of a prepared statement                                       | [`StatementExecuteTraceContext`](../reference/interfaces/StatementExecuteTraceContext.md) |
+| `postgrejs:pipeline`          | one `pipeline()`, all of its statements                                                           | [`PipelineTraceContext`](../reference/interfaces/PipelineTraceContext.md)           |
+| `postgrejs:cursor:fetch`      | each batch a cursor reads                                                                         | [`CursorFetchTraceContext`](../reference/interfaces/CursorFetchTraceContext.md)     |
+| `postgrejs:copy`              | one `copyTo()`, `copyFrom()` or `copyFromRows()`                                                  | [`CopyTraceContext`](../reference/interfaces/CopyTraceContext.md)                   |
+| `postgrejs:pool:acquire`      | the wait for a pooled connection, opening a new one included                                      | [`PoolAcquireTraceContext`](../reference/interfaces/PoolAcquireTraceContext.md)     |
+| `postgrejs:connect`           | opening a connection: socket, TLS, authentication, startup                                        | [`ConnectTraceContext`](../reference/interfaces/ConnectTraceContext.md)             |
 
 Parameter values are never published, only how many there are (`paramCount`). The `connect`
 context does carry the connection configuration, password included, so don't log `ctx.config` as it
@@ -194,11 +194,11 @@ long its connections are held:
 
 | Channel                   | Published when                                                                 | Message                                                                       |
 |:--------------------------|:-------------------------------------------------------------------------------|:------------------------------------------------------------------------------|
-| `postgrejs:pool:create`   | a pool is constructed                                                          | [`PoolEventMessage`](../api/channels/pool-channels.md#pooleventmessage)       |
-| `postgrejs:pool:close`    | a pool has closed                                                              | [`PoolEventMessage`](../api/channels/pool-channels.md#pooleventmessage)       |
-| `postgrejs:pool:checkout` | a pooled connection is handed out, by `acquire()` or to a pipelined `pool.query()` | [`PoolCheckoutMessage`](../api/channels/pool-channels.md#poolcheckoutmessage) |
-| `postgrejs:pool:checkin`  | it comes back                                                                  | [`PoolCheckoutMessage`](../api/channels/pool-channels.md#poolcheckoutmessage) |
-| `postgrejs:pool:timeout`  | a caller gave up waiting, after `acquireTimeoutMillis`                         | [`PoolEventMessage`](../api/channels/pool-channels.md#pooleventmessage)       |
+| `postgrejs:pool:create`   | a pool is constructed                                                          | [`PoolEventMessage`](../reference/interfaces/PoolEventMessage.md)       |
+| `postgrejs:pool:close`    | a pool has closed                                                              | [`PoolEventMessage`](../reference/interfaces/PoolEventMessage.md)       |
+| `postgrejs:pool:checkout` | a pooled connection is handed out, by `acquire()` or to a pipelined `pool.query()` | [`PoolCheckoutMessage`](../reference/interfaces/PoolCheckoutMessage.md) |
+| `postgrejs:pool:checkin`  | it comes back                                                                  | [`PoolCheckoutMessage`](../reference/interfaces/PoolCheckoutMessage.md) |
+| `postgrejs:pool:timeout`  | a caller gave up waiting, after `acquireTimeoutMillis`                         | [`PoolEventMessage`](../reference/interfaces/PoolEventMessage.md)       |
 
 A checkout and the checkin that ends it carry the same `resource` object, so the time between them
 is how long the connection was out of the pool:
@@ -252,6 +252,6 @@ object is the same in `start` and `asyncEnd`, so it works as the key. Because th
 ## See also
 
 - [OpenTelemetry](./opentelemetry.md) — spans and metrics from these channels with `postgrejs-otel`
-- [Tracing channels API](../api/channels/tracing-channels.md) and
-  [pool channels API](../api/channels/pool-channels.md)
+- [Tracing channels API](../reference/variables/tracingChannels.md) and
+  [pool channels API](../reference/variables/poolChannels.md)
 - [Connection Pooling](../connecting/pooling.md)

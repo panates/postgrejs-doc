@@ -118,4 +118,4 @@ untouched, exactly as before.
 - [Environment Variables](./environment-variables.md)
 - [Multi-Host & Failover](./multi-host.md)
 - [SSL/TLS & Authentication](./ssl-tls.md)
-- API reference: [`getConnectionConfig`](../api/functions/get-connection-config.md) / [`parseConnectionString`](../api/functions/parse-connection-string.md)
+- API reference: [`getConnectionConfig`](../reference/functions/getConnectionConfig.md) / [`parseConnectionString`](../reference/functions/parseConnectionString.md)

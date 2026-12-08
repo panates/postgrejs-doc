@@ -2,6 +2,8 @@ import { themes as prismThemes } from 'prism-react-renderer';
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import remarkGfm from 'remark-gfm';
+import { typedocOptions } from '@panates/typedoc-config';
+import { apiRedirects } from './api-redirects';
 
 const config: Config = {
   title: 'PostgreJS',
@@ -29,6 +31,20 @@ const config: Config = {
         logLevel: 'normal',
       },
     ],
+    // The API reference, generated from the published postgrejs type declarations
+    // into docs/reference/ (git-ignored) on every build. See DOCS_SYNC.md
+    // "TypeDoc API reference".
+    [
+      'docusaurus-plugin-typedoc',
+      typedocOptions({
+        entryPoints: [process.env.API_REFERENCE_ENTRY ?? './node_modules/postgrejs/index.d.ts'],
+        tsconfig: process.env.API_REFERENCE_TSCONFIG ?? './tsconfig.typedoc.json',
+        // Where the hand-written API section sat: after Upgrading to 3.18, before License.
+        apiSidebarPosition: 11,
+      }),
+    ],
+    // The hand-written API pages under /docs/api, replaced by the generated reference.
+    ['@docusaurus/plugin-client-redirects', { redirects: apiRedirects }],
   ],
 
   onBrokenLinks: 'throw',
@@ -59,7 +75,7 @@ const config: Config = {
           remarkPlugins: [remarkGfm],
         },
         theme: {
-          customCss: './src/css/custom.css',
+          customCss: ['./src/css/custom.css', require.resolve('@panates/typedoc-config/docusaurus.css')],
         },
       } satisfies Preset.Options,
     ],
@@ -90,21 +106,30 @@ const config: Config = {
           className: 'navbar-item-docs',
         },
         {
-          label: 'Code Wiki',
+          label: 'Gateway',
           position: 'left',
-          href: 'https://codewiki.google/github.com/panates/postgrejs',
+          to: '/docs/guides/gateway',
+          activeBasePath: 'docs/guides/gateway',
+          className: 'navbar-item-gateway',
         },
         {
-          label: 'v3.17.0',
+          label: 'v3.18.1',
           position: 'right',
           href: 'https://www.npmjs.com/package/postgrejs',
           className: 'navbar-version-badge',
         },
         {
+          'aria-label': 'Code Wiki',
+          title: 'Code Wiki',
+          position: 'right',
+          href: 'https://codewiki.google/github.com/panates/postgrejs',
+          className: 'header--icon-link header--code-wiki-link',
+        },
+        {
           'aria-label': 'GitHub repository',
           position: 'right',
           href: 'https://github.com/panates/postgrejs',
-          className: "header--github-link"
+          className: 'header--icon-link header--github-link'
         },
       ],
     },

@@ -65,8 +65,8 @@ await connection.query('drop table if exists no_such_table');
 
 On a `Pool`, listen with `pool.on('notice', (msg, connection) => ...)` — a `pool.query()` caller
 never holds the `Connection` a notice came from, so it's named the same way `'destroy'` names one
-for a lost connection. See [`Connection`'s `'notice'` event](../api/classes/connection.md#notice)
-and [`Pool`'s](../api/classes/pool.md#notice) for the full reference.
+for a lost connection. See [`Connection`'s `'notice'` event](../reference/interfaces/ConnectionEvents.md)
+and [`Pool`'s](../reference/interfaces/PoolEvents.md) for the full reference.
 
 ## Lost Connections
 
@@ -74,15 +74,15 @@ A connection's socket can close on its own — the backend killed by an administ
 network fault — as opposed to a `close()` the application itself called. When that happens:
 
 - Whatever call was running on the connection at the time rejects with a
-  [`ConnectionLostError`](../api/classes/connection-lost-error.md) instead of a `DatabaseError`,
+  [`ConnectionLostError`](../reference/classes/ConnectionLostError.md) instead of a `DatabaseError`,
   since the server never got to answer.
-- `Connection`'s [`'error'`](../api/classes/connection.md#error) event fires with that same error
+- `Connection`'s [`'error'`](../reference/interfaces/ConnectionEvents.md) event fires with that same error
   object — the one place code ported from `pg` listens, and the only report there is for a
   connection that was sitting idle with nothing to reject.
-- `Connection`'s [`'close'`](../api/classes/connection.md#close-1) event also fires, with the same
+- `Connection`'s [`'close'`](../reference/interfaces/ConnectionEvents.md) event also fires, with the same
   object as its `reason`.
-- On a `Pool`, the same object is the `reason` on [`'destroy'`](../api/classes/pool.md#destroy) and
-  is emitted on the pool's own [`'error'`](../api/classes/pool.md#error) — with no second argument,
+- On a `Pool`, the same object is the `reason` on [`'destroy'`](../reference/interfaces/PoolEvents.md) and
+  is emitted on the pool's own [`'error'`](../reference/interfaces/PoolEvents.md) — with no second argument,
   which is what separates it from the pool's other use of `'error'` (failing to *create* a
   connection).
 
@@ -105,6 +105,25 @@ try {
 A `close()` *you* called still rejects an in-flight call with a plain `Error('Connection closed')`;
 that case carries no `code`, since nothing was actually lost.
 
+A connection stays closed after the loss unless its configuration has a `reconnect` hook; see
+[Reconnecting](./reconnecting.md).
+
+### A session the gateway ended
+
+When a connection goes through postgrejs-gateway, the gateway can end the whole session it belongs
+to: `close({ logout: true })` on another connection of the session, or the session revoked on the
+gateway. The connections of that session then close with a `ConnectionLostError` whose
+`sessionEnded` is `true`. The token is forgotten, the `reconnect` hook is not called, and the next
+connection logs in again. An application can take it as the sign to show its login screen:
+
+```ts
+connection.on('close', reason => {
+  if (reason?.sessionEnded) showLogin();
+});
+```
+
+`sessionEnded` is new in 3.18.0; in 3.17.1 and earlier it does not exist.
+
 ## `asyncErrorHandling`
 
 By default (`asyncErrorHandling: true`), postgrejs captures the caller's stack at the moment `query()`/`execute()` is called and splices it onto any error the call rejects with. Without this, an error thrown deep inside the library's protocol-handling code would only carry an internal async stack frame — useful for debugging the driver itself, but useless for finding which line of *your* application issued the failing query.
@@ -126,6 +145,7 @@ await connection.query('select 1', { asyncErrorHandling: false });
 
 ## See also
 
-- [API: DatabaseError](../api/classes/database-error.md)
-- [API: ConnectionLostError](../api/classes/connection-lost-error.md)
+- [API: DatabaseError](../reference/classes/DatabaseError.md)
+- [API: ConnectionLostError](../reference/classes/ConnectionLostError.md)
 - [Cancellation & Timeouts](./cancellation.md)
+- [Reconnecting](./reconnecting.md)

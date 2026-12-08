@@ -296,7 +296,7 @@ The two produce the same `PrismaClientKnownRequestError` for the same failure �
 unique violation, `P2010` with the same `kind` and SQLSTATE for a raw query. Getting there took one
 thing `@prisma/adapter-pg` doesn't have to do: `postgrejs` appends a source excerpt to
 `Error.message` wherever the server reported a position, so the mapping reads
-[`DatabaseError.serverMessage`](../api/classes/database-error.md) — the text exactly as PostgreSQL
+[`DatabaseError.serverMessage`](../reference/classes/DatabaseError.md) — the text exactly as PostgreSQL
 sent it — and a port that missed that would lose the column name from every `ColumnNotFound`.
 
 ### Transactions

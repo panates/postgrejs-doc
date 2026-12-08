@@ -186,8 +186,8 @@ r.skippedRows;  // rows dropped for an unencodable value
 Neither option touches `NaN`/`Infinity` in a `float`/`numeric` column — PostgreSQL stores those as values
 distinct from `NULL`, so they encode normally and are never treated as "invalid".
 
-See [API: Connection.copyFromRows()](../api/classes/connection.md#copyfromrows) and
-[CopyFromRowsOptions](../api/interfaces/copy-from-rows-options.md) for the full reference.
+See [API: Connection.copyFromRows()](../reference/classes/Connection.md#copyfromrows) and
+[CopyFromRowsOptions](../reference/interfaces/CopyFromRowsOptions.md) for the full reference.
 
-See [API: CopyToStream/CopyFromStream](../api/classes/copy-stream.md) for the
+See [API: CopyToStream/CopyFromStream](../reference/classes/CopyToStream.md) for the
 full class reference.

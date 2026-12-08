@@ -175,17 +175,25 @@
 }
 
 .pillarIconImg {
-  width: 8.8rem;
-  height: 8.8rem;
+  width: 11rem;
+  height: 11rem;
+}
+
+/* A solid disc looks larger than a line drawing of the same size, so the
+   package drawing is shrunk inside the same 11rem box to match the others. */
+.pillarIconImgSolid {
+  box-sizing: border-box;
+  padding: 0.65rem;
 }
 
 /* Platform icons around the logo in the third pillar. */
 .orbit {
   position: relative;
-  width: 12rem;
-  height: 12rem;
-  /* Larger than the other pillar icons (8.8rem) without pushing the title down. */
-  margin: -2.4rem 0 -0.8rem;
+  /* The icons stick out of the box by about 0.2rem on each side, so the whole
+     drawing is 11rem across, the same as the other pillar icons. */
+  width: 10.6rem;
+  height: 10.6rem;
+  margin: 0.2rem 0;
 }
 
 /* The spokes and icons turn slowly around the fixed logo; each icon turns

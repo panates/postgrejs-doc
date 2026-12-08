@@ -104,7 +104,7 @@ await connection.query('insert into readings (samples) values ($1)', {
 ```
 
 A prepared statement that's already been described knows exactly which type the server resolved
-for a reused parameter (see [`PreparedStatement.resolvedParamTypes`](../api/classes/prepared-statement.md#properties)),
+for a reused parameter (see [`PreparedStatement.resolvedParamTypes`](../reference/classes/PreparedStatement.md#resolvedparamtypes)),
 which is the type to hand `BindParam` here instead of guessing at it.
 
 This is also what `pg` sends for both, and it costs one specific thing: a parameter with **no
@@ -237,6 +237,6 @@ distinct from `NULL` rather than rejecting them.
 
 ## See also
 
-- [`BindParam`](../api/classes/bind-param.md) reference
+- [`BindParam`](../reference/classes/BindParam.md) reference
 - [Extended Query](./extended-query.md)
 - [Data Types & Type Mapping](./data-types.md)
