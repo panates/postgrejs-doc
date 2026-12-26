@@ -29,7 +29,7 @@ curl -fsSL https://www.postgrejs.com/gateway/install.sh | sudo sh
 
 Options, after `sh -s --`:
 
-- `--version 1.0.0` installs that release instead of the latest. `gateway-v1.0.0` works too.
+- `--version 1.0.1` installs that release instead of the latest. `gateway-v1.0.1` works too.
 - `--binary gateway` or `--binary agent` installs only one of the two. The default is both.
 - `--prefix /opt/postgrejs` installs to `/opt/postgrejs/bin`, and the services run them from
   there.
@@ -85,7 +85,7 @@ PowerShell started as an administrator:
 
 Options:
 
-- `-Version 1.0.0`, `-Binary gateway` or `-Binary agent`, and `-Prefix D:\postgrejs` work as the
+- `-Version 1.0.1`, `-Binary gateway` or `-Binary agent`, and `-Prefix D:\postgrejs` work as the
   [Linux options](#linux-and-macos) do.
 - `-Service` also registers the services, described next. Leave it out to install only the
   programs.
@@ -132,7 +132,7 @@ New-NetFirewallRule -DisplayName postgrejs-gateway -Direction Inbound -Action Al
 ## Docker
 
 Each gateway release pushes two images to Docker Hub for `linux/amd64` and `linux/arm64`, tagged
-with the version (`1.0.0`, without `gateway-v`) and `latest`:
+with the version (`1.0.1`, without `gateway-v`) and `latest`:
 
 - `panates/postgrejs-gateway`
 - `panates/postgrejs-agent`
@@ -140,7 +140,7 @@ with the version (`1.0.0`, without `gateway-v`) and `latest`:
 Arguments after the image name are the program's flags:
 
 ```bash
-docker run -p 8080:8080 -p 127.0.0.1:9090:9090 panates/postgrejs-gateway:1.0.0 \
+docker run -p 8080:8080 -p 127.0.0.1:9090:9090 panates/postgrejs-gateway:1.0.1 \
   --upstream db.internal:5432 --allow-origin https://app.example.com
 ```
 

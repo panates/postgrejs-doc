@@ -3,6 +3,8 @@
   "extends": "@docusaurus/tsconfig",
   "compilerOptions": {
     "baseUrl": ".",
+    // webpack resolves the config's imports for its build cache and needs the extension.
+    "allowImportingTsExtensions": true,
     // TS 6 flags baseUrl as deprecated (an error in TS 7); this keeps `pnpm typecheck` usable until it is dropped.
     "ignoreDeprecations": "6.0"
   }
