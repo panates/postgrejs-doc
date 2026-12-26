@@ -3,7 +3,7 @@ import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import remarkGfm from 'remark-gfm';
 import { typedocOptions } from '@panates/typedoc-config';
-import { apiRedirects } from './api-redirects';
+import { apiRedirects } from './api-redirects.ts';
 
 const config: Config = {
   title: 'PostgreJS',
