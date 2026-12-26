@@ -206,8 +206,8 @@ importers:
         specifier: ^2.3.9
         version: 2.3.9
       postgrejs:
-        specifier: 3.18.1
-        version: 3.18.1
+        specifier: 3.18.2
+        version: 3.18.2
       prism-react-renderer:
         specifier: ^2.4.1
         version: 2.4.1(react@19.3.1)
@@ -4453,8 +4453,8 @@ packages:
     resolution: {integrity: sha512-qsda+H8jTaUaN/x5vzW2rzc+8Rw4TAQ/4KjB46IwK5VH+IlVeeeje/EoZRpiXvIqjFgK84QffqPztGI3VBLG1A==}
     engines: {node: '>=6'}
 
-  lightning-pool@4.15.1:
-    resolution: {integrity: sha512-QblHuNdoI9HygnUeftiAlmgpfP8E5akYErvpKfmO9DHi8ZhzeLYKGPv8biOQ1qk18PZaawdHz9Hsym2TFVhXBA==}
+  lightning-pool@4.15.3:
+    resolution: {integrity: sha512-nb1IiP1JP2bZc2HcsG3PZ4QN7Bm4xTlYAkySp3h+TmrknA9F8STs8ahqJhayKNJOFgVNmpShINPMtfb2C1qQ2w==}
     engines: {node: '>=22'}
 
   lilconfig@3.1.5:
@@ -5557,8 +5557,8 @@ packages:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
 
-  postgrejs@3.18.1:
-    resolution: {integrity: sha512-MrEu7T3PHHRc/eTt2c42WtyWNqMKwlJFtmZHaZLyuuZlNIlBs85+LbgCrkVLclgPk0e1JKUJRtD3CgURwjUVJQ==}
+  postgrejs@3.18.2:
+    resolution: {integrity: sha512-HgN9782K/Rb1RGJuy9+hCNP/jMkaJ8C1OWeBYpGBzTnGPXRzQ9j9iVT8RPh4S1EXs+pRmREbZ4c+pcLxaam87g==}
     engines: {node: '>=22.0'}
 
   power-tasks@1.14.2:
@@ -12290,7 +12290,7 @@ snapshots:
 
   leven@3.1.0: {}
 
-  lightning-pool@4.15.1:
+  lightning-pool@4.15.3:
     dependencies:
       doublylinked: 2.5.6
       putil-promisify: 1.10.1
@@ -13700,12 +13700,12 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
-  postgrejs@3.18.1:
+  postgrejs@3.18.2:
     dependencies:
       '@jsopen/objects': 2.3.4
       doublylinked: 2.5.6
       flexy-buffer: 1.1.2
-      lightning-pool: 4.15.1
+      lightning-pool: 4.15.3
       power-tasks: 1.14.2
       putil-promisify: 1.10.1
       putil-varhelpers: 1.7.0
