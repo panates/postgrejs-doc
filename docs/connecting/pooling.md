@@ -55,14 +55,17 @@ of what a single [`Connection`](./single-connection.md) can do, transparently ac
 connection around each call:
 
 - **`start()`** — opens the minimum number of connections (`min`) up front. Optional; the pool starts itself
-  lazily on the first `acquire()`/`query()`/`execute()` otherwise.
+  lazily on the first `acquire()`/`query()`/`execute()` otherwise. A pool that was closed needs it (see
+  [Closing the Pool](#closing-the-pool)).
 - **`query()` / `execute()`** — run a one-off statement (see below).
+- **`transaction(fn, options?)`** — runs several statements in one transaction on one connection. See
+  [Scoped Transactions](../transactions/transactions-and-savepoints.md#scoped-transactions-transactionfn).
 - **`prepare(sql, options?)`** — acquires a connection and creates a [`PreparedStatement`](../reference/classes/PreparedStatement.md)
   on it; the connection stays checked out until `statement.close()` is called. See [Prepared Statements](../querying/prepared-statements.md).
 - **`listen()` / `unListen()` / `unListenAll()`** — subscribe to `NOTIFY` channels. The pool keeps one dedicated
   connection open for all of its listened channels and reconnects it automatically if it drops, so
   subscriptions survive independently of any `acquire()`/`release()` cycle. See [Notifications](../realtime/notifications.md).
-- **`close(terminateWait?)`** — shuts the whole pool down (see [Reference Counting](#reference-counting) below).
+- **`close(terminateWait?)`** — shuts the whole pool down (see [Closing the Pool](#closing-the-pool) below).
 
 ## acquire()/release() vs. query()/execute()
 
@@ -78,8 +81,8 @@ try {
 }
 ```
 
-Use this form when several statements must run on the *same* session — a transaction, a cursor, a prepared
-statement, or `LISTEN`/`NOTIFY`.
+Use this form when several statements must run on the *same* session, such as around an advisory lock. For a
+transaction, `pool.transaction()` does the acquiring and releasing for you.
 
 For a single one-off statement, `Pool` also offers `query()` and `execute()` directly, which acquire a connection,
 run the statement, and release it back automatically:
@@ -95,7 +98,43 @@ const result = await pool.execute('select 1; select 2;');
 ```
 
 These behave like `Connection.query()`/`Connection.execute()` (see [Simple Query](../querying/simple-query.md) and
-[Extended Query](../querying/extended-query.md)) but never leave a connection acquired after the call resolves or rejects.
+[Extended Query](../querying/extended-query.md)) but never leave a connection acquired after the call resolves or
+rejects. The one exception is `query()` with `cursor: true`: the connection goes back when the cursor closes.
+
+### Transactions need `pool.transaction()`
+
+Each `query()`/`execute()` call stands alone, so a transaction cannot span several of them. If a call leaves a
+transaction open, the pool rolls it back before the connection is used again. This happens after a `BEGIN` without
+a `COMMIT`, and after a statement run with `autoCommit: false`, whether the option is set on the call or in the
+pool's configuration:
+
+```ts
+// Does not work, even with max: 1
+await pool.execute('begin'); // rolled back as soon as the call ends
+await pool.query('update stock set n = n - 1 where sku = $1', { params: [sku] }); // commits on its own
+await pool.execute('commit'); // no transaction to commit
+```
+
+Run the statements through `pool.transaction()` instead. It commits when the function returns and rolls back when
+it throws:
+
+```ts
+await pool.transaction(async tx => {
+  await tx.query('insert into orders (sku) values ($1)', { params: [sku] });
+  await tx.query('update stock set n = n - 1 where sku = $1', { params: [sku] });
+});
+```
+
+The same rollback applies when a cursor from `pool.query()` or a statement from `pool.prepare()` closes, and to
+[pipelined](#pipelining) queries. A connection you took with `acquire()` is yours to manage:
+`connection.close()` rolls back an open transaction, and `pool.release(connection)` does not.
+
+:::caution Before 3.18.2
+Before 3.18.2 the pool did not roll back. The connection went back with its transaction open, and the next
+caller's writes on it joined that transaction: they reported success, but were lost unless something committed it.
+With `max: 1`, `begin` and `commit` in separate calls happened to work. Code that relied on that must move to
+`pool.transaction()`.
+:::
 
 ## Pool Sizing
 
@@ -187,7 +226,7 @@ decide whether a connection is still busy. It is unrelated to how many callers c
 checked out from the pool.
 
 Checking a connection in and out of the pool itself works differently: `pool.acquire()` hands out a `Connection`
-wrapping one pooled physical connection, and `pool.release(connection)` (or `pool.close()`) returns it. Calling
+wrapping one pooled physical connection, and `pool.release(connection)` (or `connection.close()`) returns it. Calling
 `.close()` directly on a `Connection` obtained from a `Pool` does **not** close the socket — it detects that it
 belongs to a pool and releases it back instead, leaving the underlying connection open and idle for the next
 `acquire()`:
@@ -202,9 +241,27 @@ This means the same `try { ... } finally { await connection.close(); }` pattern 
 came from `new Connection(...)` or from `pool.acquire()` — in the first case it closes the socket, in the second it
 releases the connection back to the pool.
 
+## Closing the Pool
+
 `Pool.close(terminateWait?)` shuts the whole pool down: it closes the shared notification connection (if one was
 opened for `listen()`/`unListen()`), then drains and destroys every pooled connection, waiting up to `terminateWait`
 ms (default `10000`) for connections still in use before forcing them closed.
+
+A closed pool stays closed: `query()`, `execute()`, `acquire()` and the other methods that need a pooled connection
+reject with `Pool is closed`. Call `start()` to open it again:
+
+```ts
+await pool.close();
+await pool.query('select 1'); // rejects: Pool is closed
+
+await pool.start();
+await pool.query('select 1'); // works
+```
+
+:::note Since 3.18.2
+With earlier versions a closed pool could open again by itself on the next query. The change comes from
+`lightning-pool` 4.15.3, which 3.18.2 requires.
+:::
 
 ## Pool Events
 

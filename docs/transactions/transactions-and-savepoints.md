@@ -125,6 +125,9 @@ await pool.transaction(async tx => {
 
 A transaction cannot be spread across separate `pool.query()` calls — each
 one is free to pick a different connection, and a transaction lives on one.
+Since 3.18.2 the pool also rolls back a transaction that such a call leaves
+open, so `pool.execute('begin')` has no effect on the calls after it (see
+[Transactions need `pool.transaction()`](../connecting/pooling.md#transactions-need-pooltransaction)).
 `pool.transaction(fn)` is how several statements land on the same connection
 without acquiring and releasing it by hand.
 
@@ -164,6 +167,10 @@ connection.inTransaction; // false
 
 `autoCommit` can also be passed per-call in [QueryOptions](../reference/interfaces/QueryOptions.md),
 overriding the connection's own setting for that one call.
+
+This is for a `Connection` you hold. On a `Pool`, a `query()` or `execute()`
+call with `autoCommit: false` is rolled back when the call ends, because there
+is no connection left to commit it on. Use `pool.transaction(fn)` there.
 
 ## Error Handling: rollbackOnError
 

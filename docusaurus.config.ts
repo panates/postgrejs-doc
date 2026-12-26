@@ -3,7 +3,7 @@ import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import remarkGfm from 'remark-gfm';
 import { typedocOptions } from '@panates/typedoc-config';
-import { apiRedirects } from './api-redirects';
+import { apiRedirects } from './api-redirects.ts';
 
 const config: Config = {
   title: 'PostgreJS',
@@ -113,7 +113,7 @@ const config: Config = {
           className: 'navbar-item-gateway',
         },
         {
-          label: 'v3.18.1',
+          label: 'v3.18.2',
           position: 'right',
           href: 'https://www.npmjs.com/package/postgrejs',
           className: 'navbar-version-badge',
