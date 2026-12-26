@@ -66,25 +66,25 @@ const SIMPLE_QUERY_CODE = `import { Connection } from 'postgrejs';
 const connection = new Connection('postgres://localhost/mydb');
 await connection.connect();
 
-const result = await connection.query(
+const { rows } = await connection.query(
   'select * from cities where name like $1',
   { params: ['%york%'] },
 );
-console.log(result.rows);`;
+console.log(rows);`;
 
 const CURSOR_CODE = `import { Connection } from 'postgrejs';
 
 const connection = new Connection('postgres://localhost/mydb');
 await connection.connect();
 
-const result = await connection.query(
+const { cursor } = await connection.query(
   'select * from cities', { cursor: true },
 );
 let row;
-while ((row = await result.cursor.next())) {
+while ((row = await cursor.next())) {
   console.log(row);
 }
-await result.cursor.close();`;
+await cursor.close();`;
 
 const ORBIT = [
   {name: 'Node.js', src: '/img/nodejs-logo.svg'},
