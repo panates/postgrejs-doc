@@ -348,6 +348,10 @@ r.rows[0]; // ['(0,1)', 1054813, 0]
 (await connection.query('select pg_current_wal_lsn() as lsn')).rows[0][0]; // '3/6AC93898'
 ```
 
+PostgreSQL 19 pads the second half of a `pg_lsn` when it prints one, `A/0000000B` where earlier
+versions print `A/B`. postgrejs gives you `A/B` from every version, so one position is always the
+same string. A value you cast to `text` in SQL keeps the server's spelling.
+
 `pg_snapshot`/`txid_snapshot` (an older name for the same type) decode to the `xmin:xmax:xip,xip`
 string `pg_current_snapshot()` prints, for the same reason: the ids are 64-bit counters only the
 server's own operators usefully compare. `refcursor` (what a PL/pgSQL function returning a cursor

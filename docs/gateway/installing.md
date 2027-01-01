@@ -29,7 +29,7 @@ curl -fsSL https://www.postgrejs.com/gateway/install.sh | sudo sh
 
 Options, after `sh -s --`:
 
-- `--version 1.0.1` installs that release instead of the latest. `gateway-v1.0.1` works too.
+- `--version 1.1.0` installs that release instead of the latest. `gateway-v1.1.0` works too.
 - `--binary gateway` or `--binary agent` installs only one of the two. The default is both.
 - `--prefix /opt/postgrejs` installs to `/opt/postgrejs/bin`, and the services run them from
   there.
@@ -85,7 +85,7 @@ PowerShell started as an administrator:
 
 Options:
 
-- `-Version 1.0.1`, `-Binary gateway` or `-Binary agent`, and `-Prefix D:\postgrejs` work as the
+- `-Version 1.1.0`, `-Binary gateway` or `-Binary agent`, and `-Prefix D:\postgrejs` work as the
   [Linux options](#linux-and-macos) do.
 - `-Service` also registers the services, described next. Leave it out to install only the
   programs.
@@ -132,7 +132,7 @@ New-NetFirewallRule -DisplayName postgrejs-gateway -Direction Inbound -Action Al
 ## Docker
 
 Each gateway release pushes two images to Docker Hub for `linux/amd64` and `linux/arm64`, tagged
-with the version (`1.0.1`, without `gateway-v`) and `latest`:
+with the version (`1.1.0`, without `gateway-v`) and `latest`:
 
 - `panates/postgrejs-gateway`
 - `panates/postgrejs-agent`
@@ -140,7 +140,7 @@ with the version (`1.0.1`, without `gateway-v`) and `latest`:
 Arguments after the image name are the program's flags:
 
 ```bash
-docker run -p 8080:8080 -p 127.0.0.1:9090:9090 panates/postgrejs-gateway:1.0.1 \
+docker run -p 8080:8080 -p 127.0.0.1:9090:9090 panates/postgrejs-gateway:1.1.0 \
   --upstream db.internal:5432 --allow-origin https://app.example.com
 ```
 
@@ -180,21 +180,34 @@ same job: it lets the gateway reach a database that accepts no connections from 
 PostgreSQL starts and stops it with the server, so there is no service to install. When to choose
 it over the program is under [Agent inside PostgreSQL](./agents.md#agent-inside-postgresql).
 
-It is built for PostgreSQL 18 on Linux and downloaded apart from the two programs.
+It is built for PostgreSQL 18 and 19 on Linux and downloaded apart from the two programs.
 
-Each gateway release attaches the extension for Linux `x86_64` and `aarch64` as
-`postgrejs_agent-<version>-pg18-<arch>-linux-gnu.tar.gz`, with a `.sha256` file to check it against.
+Each gateway release attaches the extension for Linux `x86_64` and `aarch64`, with a `.sha256` file
+to check each archive against. Take the one for your server's major version:
+
+- PostgreSQL 18: `postgrejs_agent-<version>-pg18-<arch>-linux-gnu.tar.gz`
+- PostgreSQL 19: `postgrejs_agent-<version>-pg19-<arch>-linux-gnu.tar.gz`
+
 Copy `postgrejs_agent.so` into the directory `pg_config --pkglibdir` prints.
 
-To build it yourself, install Rust, libclang and the PostgreSQL 18 server headers (`libclang-dev`,
-`clang` and `postgresql-server-dev-18` on Debian and Ubuntu), then run, in the `gateway` directory
-of [panates/postgrejs](https://github.com/panates/postgrejs):
+To build it yourself, install Rust, libclang and your server's headers (`libclang-dev`, `clang` and
+`postgresql-server-dev-18` or `postgresql-server-dev-19` on Debian and Ubuntu), then run, in the
+`gateway` directory of [panates/postgrejs](https://github.com/panates/postgrejs), for PostgreSQL 18:
 
 ```bash
-PGRX_PG_CONFIG_PATH=/usr/lib/postgresql/18/bin/pg_config cargo build --release -p postgrejs-agent-extension
+PGRX_PG_CONFIG_PATH=/usr/lib/postgresql/18/bin/pg_config \
+  cargo build --release --locked -p postgrejs-agent-extension
 ```
 
-This writes `target/release/libpostgrejs_agent.so`; install it as `postgrejs_agent.so`.
+For PostgreSQL 19:
+
+```bash
+PGRX_PG_CONFIG_PATH=/usr/lib/postgresql/19/bin/pg_config \
+  cargo build --release --locked -p postgrejs-agent-extension \
+  --no-default-features --features pg19
+```
+
+Either one writes `target/release/libpostgrejs_agent.so`; install it as `postgrejs_agent.so`.
 
 ## Source build
 

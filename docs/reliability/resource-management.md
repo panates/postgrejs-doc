@@ -62,7 +62,7 @@ explicitly with `try`/`finally` (see [Large Objects](../bulk-data/large-objects.
 [Logical Replication](../bulk-data/logical-replication.md)).
 
 `await using` also composes with `Pool`-acquired connections: since `connection.close()` on a pooled connection
-releases it back to the pool rather than closing the socket (see [Connection Pooling](../connecting/pooling.md#reference-counting)),
+releases it back to the pool rather than closing the socket (see [Connection Pooling](../connecting/pooling.md#returning-a-connection)),
 the same pattern works unchanged:
 
 ```ts

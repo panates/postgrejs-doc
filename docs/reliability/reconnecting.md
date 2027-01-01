@@ -58,7 +58,8 @@ The reconnected connection is a new PostgreSQL session:
   `ConnectionLostError`. postgrejs never sends them again.
 - An open transaction is gone, and its work with it. `inTransaction` tells the hook so, and returning
   `false` for it, as in the example above, leaves the application to decide what to do.
-- Temporary tables, prepared statements and `SET` values are gone.
+- Temporary tables, prepared statements, cursors and `SET` values are gone. Calling `close()` on a
+  prepared statement or a cursor from before the loss does no harm.
 - `listen()` subscriptions are sent again before `reconnect` is emitted; the callbacks stay
   registered across the loss.
 

@@ -259,7 +259,7 @@ const BEFORE_AFTER = [
   },
   {
     before: 'Binary decoding is often partial — a missing parser for a common type, or an array decoder that only handles a few element types correctly.',
-    after: '125 types encode and decode correctly in both text and binary, verified by a test suite that runs on every push against PostgreSQL 12 through 18.',
+    after: '125 types encode and decode correctly in both text and binary, verified by a test suite that runs on every push against PostgreSQL 12 through 19.',
   },
   {
     before: 'No transaction API, or one without two-phase commit for coordinating a commit across connections.',
@@ -279,7 +279,7 @@ const RUNTIMES = [
   {
     name: 'Node.js',
     href: '/docs/getting-started/benchmarks',
-    description: 'Node 22, 24 and 26 in CI on every push, each against PostgreSQL 12, 16 and 18.',
+    description: 'Node 22, 24 and 26 in CI on every push, each against PostgreSQL 12, 16, 18 and 19.',
     logo: <img src="/img/nodejs-logo.svg" alt="Node.js" className={styles.integrationLogo} />,
   },
   {

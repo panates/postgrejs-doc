@@ -17,9 +17,9 @@ flowchart LR
   A --> P[("PostgreSQL")]
 ```
 
-Only the agent needs to reach the gateway; nothing has to reach the database. On PostgreSQL 18 on
-Linux, the agent can also run [inside PostgreSQL](#agent-inside-postgresql) instead of as a program of
-its own.
+Only the agent needs to reach the gateway; nothing has to reach the database. On PostgreSQL 18
+and 19 on Linux, the agent can also run [inside PostgreSQL](#agent-inside-postgresql) instead of as a
+program of its own.
 
 ## Setup
 

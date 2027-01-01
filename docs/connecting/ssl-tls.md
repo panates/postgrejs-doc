@@ -33,6 +33,8 @@ Workerd can't be told which certificate to trust, so `ca`, `cert` and `rejectUna
 
 Set `requireSSL: true` to fail the connection outright if the server refuses TLS, instead of silently falling back to a plaintext session.
 
+If the server, or a proxy in front of it, closes the connection instead of answering the TLS request, `connect()` rejects at once with `Server closed the connection instead of negotiating SSL`, or tries the next host if there is one. Before 3.18.3 it kept waiting.
+
 ## `sslNegotiation`
 
 Controls how the TLS handshake is started:

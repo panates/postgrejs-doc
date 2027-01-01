@@ -30,7 +30,7 @@
     "docusaurus-plugin-remote-content": "^4.0.0",
     "docusaurus-plugin-typedoc": "^1.4.3",
     "lunr": "^2.3.9",
-    "postgrejs": "3.18.2",
+    "postgrejs": "3.18.3",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

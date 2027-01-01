@@ -206,8 +206,8 @@ importers:
         specifier: ^2.3.9
         version: 2.3.9
       postgrejs:
-        specifier: 3.18.2
-        version: 3.18.2
+        specifier: 3.18.3
+        version: 3.18.3
       prism-react-renderer:
         specifier: ^2.4.1
         version: 2.4.1(react@19.3.1)
@@ -5407,8 +5407,8 @@ packages:
     resolution: {integrity: sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==}
     engines: {node: ^10 || ^12 || >=14}
 
-  postgrejs@3.18.2:
-    resolution: {integrity: sha512-HgN9782K/Rb1RGJuy9+hCNP/jMkaJ8C1OWeBYpGBzTnGPXRzQ9j9iVT8RPh4S1EXs+pRmREbZ4c+pcLxaam87g==}
+  postgrejs@3.18.3:
+    resolution: {integrity: sha512-jxuqh201L8T4rlu8ed/h62tYNbiAAqJE6/TCRwIUT5n73rojk+e/lacIsbDO8+/5J8AoN2METt+XrwzRXtnGsw==}
     engines: {node: '>=22.0'}
 
   power-tasks@1.14.2:
@@ -13263,7 +13263,7 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.3.0
 
-  postgrejs@3.18.2:
+  postgrejs@3.18.3:
     dependencies:
       '@jsopen/objects': 2.3.4
       doublylinked: 2.5.6
