@@ -191,7 +191,7 @@ server.
 
 | Event | Payload | Description |
 |:---|:---|:---|
-| `close` | _(none)_ | Emitted once the statement is actually released server-side (refcount reached zero). |
+| `close` | _(none)_ | Emitted once the statement is actually released server-side (refcount reached zero), or closed after the connection was lost. |
 | `notice` | notice message | Emitted for `NOTICE` messages the server sends while preparing, executing, or closing the statement. |
 
 ## Disposal

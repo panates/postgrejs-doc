@@ -23,6 +23,9 @@ When no explicit value is given, postgrejs falls back to the standard `PG*` envi
 `PGHOST` is checked first, falling back to `PGHOSTADDR` if unset. Since 3.17.0 `PGHOST` can also hold the `ws://` or `wss://`
 address of a WebSocket relay; see [Browsers & WebSocket Relays](./browsers.md).
 
+`PGCONNECT_TIMEOUT` is in milliseconds here, while `psql` and other libpq programs read it in seconds. See [Connect Timeout](./single-connection.md#connect-timeout) for what it
+covers.
+
 ```ts
 import { Connection } from 'postgrejs';
 

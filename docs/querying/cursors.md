@@ -95,6 +95,9 @@ Always close a cursor you don't drain to completion, to release the underlying p
 await cursor.close();
 ```
 
+If the connection was lost while the cursor was open, `close()` still finishes without an error and emits `'close'`,
+since the portal went with the session.
+
 `Cursor` implements `AsyncDisposable`, so `await using` closes it automatically at the end of a block:
 
 ```ts

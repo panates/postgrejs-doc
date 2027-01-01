@@ -85,10 +85,26 @@ The most commonly used fields are:
 | `ssl`      | `tls.ConnectionOptions`                  | -           | Enables TLS; forwarded to Node's `tls` module.    |
 | `timezone` | `string`                                 | -           | Sent as `SET timezone` right after connecting.    |
 | `schema`   | `string`                                 | -           | Sent as `SET search_path` right after connecting. |
+| `connectTimeoutMs` | `number`                         | `30000`     | How long to wait for the server to be ready; see [Connect Timeout](#connect-timeout). |
 
 This is only a subset. See [DatabaseConnectionParams](../reference/interfaces/DatabaseConnectionParams.md) for the full
 field list, including multi-host failover, SSL negotiation modes, channel binding, and error-handling options. For
 TLS specifics see [SSL/TLS](./ssl-tls.md), and for multi-host failover see [Multi-Host](./multi-host.md).
+
+## Connect Timeout
+
+`connectTimeoutMs` (default `30000`, or `PGCONNECT_TIMEOUT`) is how long `connect()` waits for a server to be ready:
+the TCP connect, the TLS handshake and the login together. After that it rejects with `Connection timed out`.
+
+- With [several hosts](./multi-host.md) each host gets the full time.
+- Time spent in a `password` or `accessToken` function does not count, so the function can wait for a person to type
+  a password.
+- Raise it if your server needs longer than 30 seconds to log a user in.
+
+:::note Since 3.18.3
+Before 3.18.3 the timeout ended at the TCP connect. A server that accepted the connection and then stayed silent kept
+`connect()` waiting forever.
+:::
 
 ## Lifecycle Events
 
@@ -122,9 +138,13 @@ See [API: Connection](../reference/classes/Connection.md) for the complete event
 await connection.close(terminateWait?: number): Promise<void>
 ```
 
-By default, when `close()` is called with no argument, the connection closes immediately: it rolls back any open
-transaction, sends the socket a `Terminate` message, and closes it, without waiting for queries that might still be
-in flight.
+By default, when `close()` is called with no argument, the connection closes immediately: it sends the server a
+`Terminate` message and closes the socket, without waiting for queries that might still be in flight. Those reject with
+`Connection closed`.
+
+An open transaction is rolled back. If no query is running, `close()` sends a `ROLLBACK` and waits at most one second
+for the answer. If one is running, it skips the `ROLLBACK`, and the server rolls back when the session ends. So
+`close()` also returns on a network that has stopped answering.
 
 Passing `terminateWait` (milliseconds) makes the shutdown graceful: if the connection still has queries running,
 `close()` polls every 50ms for up to `terminateWait` ms hoping they finish on their own. If they haven't finished by
@@ -144,6 +164,14 @@ await connection.close(0);
 `terminateWait` is measured against how many operations are currently in flight on the connection (queries, copy
 streams, prepare calls, etc.) — it has no effect if the connection is already idle, since there is nothing to wait
 for.
+
+A connection that came from a pool goes back to the pool instead, and there `close()` and `close(0)` differ; see
+[Returning a connection](./pooling.md#returning-a-connection).
+
+:::note Since 3.18.3
+Before 3.18.3, with a transaction open, `close()` always waited for the `ROLLBACK`: until the running query finished, or
+forever on a network that had stopped answering.
+:::
 
 ## See Also
 

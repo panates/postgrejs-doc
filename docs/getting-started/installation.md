@@ -13,7 +13,7 @@ npm install postgrejs
 ## Requirements
 
 - `node >= 22.x` — the test suite runs in CI on every push across Node 22, 24 and 26, each against
-  PostgreSQL 12, 16 and 18.
+  PostgreSQL 12, 16, 18 and 19.
 - Bun — the same test suite runs under Bun in CI against PostgreSQL 18 on every push, so it's a supported
   and tested runtime.
 - Cloudflare Workers — with `nodejs_compat`. Not in the CI matrix yet: it was measured by hand against

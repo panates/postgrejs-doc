@@ -75,7 +75,7 @@ network fault — as opposed to a `close()` the application itself called. When 
 
 - Whatever call was running on the connection at the time rejects with a
   [`ConnectionLostError`](../reference/classes/ConnectionLostError.md) instead of a `DatabaseError`,
-  since the server never got to answer.
+  since the server never got to answer. This is the same inside a transaction.
 - `Connection`'s [`'error'`](../reference/interfaces/ConnectionEvents.md) event fires with that same error
   object — the one place code ported from `pg` listens, and the only report there is for a
   connection that was sitting idle with nothing to reject.
@@ -101,6 +101,16 @@ try {
   }
 }
 ```
+
+After a loss, `close()` on a [cursor](../querying/cursors.md) or a
+[prepared statement](../querying/prepared-statements.md) finishes without an error and emits
+`'close'`: what it would free went with the session. So cleanup code in a `finally` block does not
+hide the `ConnectionLostError`.
+
+:::note Since 3.18.3
+Before 3.18.3 a call that was running inside a transaction, and `close()` on a cursor or a prepared
+statement after the loss, rejected with `Socket is not writable` instead.
+:::
 
 A `close()` *you* called still rejects an in-flight call with a plain `Error('Connection closed')`;
 that case carries no `code`, since nothing was actually lost.

@@ -21,7 +21,7 @@
     "@docusaurus/plugin-client-redirects": "^3.10.2",
     "@docusaurus/preset-classic": "^3.10.2",
     "@docusaurus/theme-mermaid": "^3.10.2",
-    "@mdx-js/react": "^3.1.1",
+    "@mdx-js/react": "^3.2.0",
     "@panates/typedoc-config": "^2.1.0",
     "@types/node": "^26.6.12",
     "clsx": "^2.1.1",
@@ -30,13 +30,13 @@
     "docusaurus-plugin-remote-content": "^4.0.0",
     "docusaurus-plugin-typedoc": "^1.4.3",
     "lunr": "^2.3.9",
-    "postgrejs": "3.18.2",
+    "postgrejs": "3.18.3",
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remark-gfm": "^4.0.1",
     "typedoc": "^0.28.20",
-    "typedoc-plugin-markdown": "^4.14.1"
+    "typedoc-plugin-markdown": "^4.14.2"
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.10.2",

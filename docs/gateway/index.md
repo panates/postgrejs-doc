@@ -26,7 +26,7 @@ the gateway adds is what a relay open to the public needs:
   can rejoin it.
 - It limits connections per role and new connections per second.
 - With **postgrejs-agent**, it reaches databases that accept no connections from outside.
-- On PostgreSQL 18, later logins of a session can skip the password, and the first one can use an
+- On PostgreSQL 18 and 19, later logins of a session can skip the password, and the first one can use an
   access token from your identity provider instead.
 - It reports metrics and health checks for Prometheus and load balancers.
 

@@ -126,8 +126,9 @@ await pool.transaction(async tx => {
 ```
 
 The same rollback applies when a cursor from `pool.query()` or a statement from `pool.prepare()` closes, and to
-[pipelined](#pipelining) queries. A connection you took with `acquire()` is yours to manage:
-`connection.close()` rolls back an open transaction, and `pool.release(connection)` does not.
+[pipelined](#pipelining) queries. If the server does not answer the rollback within a second, the pool closes the
+connection instead of using it again. A connection you took with `acquire()` is yours to manage; see
+[Returning a connection](#returning-a-connection).
 
 :::caution Before 3.18.2
 Before 3.18.2 the pool did not roll back. The connection went back with its transaction open, and the next
@@ -225,11 +226,11 @@ statement calls, and so on). Graceful shutdown is built on this internal count: 
 decide whether a connection is still busy. It is unrelated to how many callers currently hold the connection
 checked out from the pool.
 
-Checking a connection in and out of the pool itself works differently: `pool.acquire()` hands out a `Connection`
-wrapping one pooled physical connection, and `pool.release(connection)` (or `connection.close()`) returns it. Calling
-`.close()` directly on a `Connection` obtained from a `Pool` does **not** close the socket — it detects that it
-belongs to a pool and releases it back instead, leaving the underlying connection open and idle for the next
-`acquire()`:
+## Returning a Connection
+
+`pool.acquire()` hands out a `Connection` wrapping one pooled physical connection, and `connection.close()` returns it.
+It detects that the connection belongs to a pool and releases it instead of closing the socket, so the underlying
+connection stays open and idle for the next `acquire()`:
 
 ```ts
 const connection = await pool.acquire();
@@ -240,6 +241,22 @@ await connection.close(); // returns it to the pool; the socket stays open
 This means the same `try { ... } finally { await connection.close(); }` pattern is safe to use whether `connection`
 came from `new Connection(...)` or from `pool.acquire()` — in the first case it closes the socket, in the second it
 releases the connection back to the pool.
+
+Before the connection goes back, `close()` cleans it up:
+
+- It rolls back an open transaction.
+- It drops the connection's `listen()` subscriptions (since 3.18.3; before, they stayed open on the server).
+
+If there is something to clean up while a query is still running, `close()` waits for that query first. With
+`close(terminateWait)` it waits at most that long, and with `close(0)` not at all. If the query is still running then,
+or if the server does not answer the cleanup within a second, the connection is closed for real, and the pool opens a
+new one when it needs it.
+
+Plain `close()` has no limit on that wait: if the network stops answering while the query runs, it does not return.
+Pass a `terminateWait` where that can happen.
+
+`pool.release(connection)` returns the connection as it is: an open transaction and any subscriptions stay with it, and
+the next caller gets them. Prefer `connection.close()`.
 
 ## Closing the Pool
 

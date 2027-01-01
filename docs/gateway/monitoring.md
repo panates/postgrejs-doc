@@ -32,7 +32,10 @@ event with the time in UTC and the level in front. Past 10 MiB the file is renam
 The [agent inside PostgreSQL](./agents.md#agent-inside-postgresql) runs as a background
 worker of the server, and writes to the server's log, each line starting with `postgrejs-agent:`. Errors and
 warnings appear as `WARNING`, the rest as `LOG`, and debug lines when `log_min_messages` is `debug1`
-or lower. The worker does not appear in `pg_stat_activity`. It registers with the gateway as
+or lower. On PostgreSQL 19, where `log_min_messages` can have a level for each type of process, the
+worker follows the one for `bgworker`, for example `log_min_messages = 'warning,bgworker:debug1'`.
+
+The worker does not appear in `pg_stat_activity`. It registers with the gateway as
 `<host>/postgresql-<pid>`, so the gateway's log names its process.
 
 ## Metrics and health checks
