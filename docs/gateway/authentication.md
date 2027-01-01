@@ -19,7 +19,7 @@ token is kept, a reloaded page join it, but each of them still answers PostgreSQ
 request. So your app needs the password for as long as it opens connections, unless the database
 is set up for [session tickets](#session-tickets).
 
-On PostgreSQL 18, the first login can also do without the password: your app presents an
+On PostgreSQL 18 and 19, the first login can also do without the password: your app presents an
 [access token](#access-tokens) instead, made by the gateway or issued by your
 identity provider.
 
@@ -53,12 +53,12 @@ the password in memory at all.
 
 ## Session tickets
 
-On PostgreSQL 18, with the database behind an [agent](./agents.md), the later logins of a session
+On PostgreSQL 18 and 19, with the database behind an [agent](./agents.md), the later logins of a session
 can skip the password: after the first login, connections log in with the session alone.
 
 ### Ticket flow
 
-PostgreSQL 18 can accept a login with a token (`oauth` authentication) and ask a **validator
+From version 18 on, PostgreSQL can accept a login with a token (`oauth` authentication) and ask a **validator
 module** whether the token is good.
 
 1. The first login of a session uses the password, as always.
@@ -94,14 +94,19 @@ host    all       all   127.0.0.1/32   scram-sha-256
 
 #### 2. Validator module
 
-Each gateway release attaches the module, `postgrejs_gateway`, for PostgreSQL 18 on Linux `x86_64`
-and `aarch64`, as `postgrejs_gateway-<version>-pg18-<arch>-linux-gnu.tar.gz`, with a `.sha256` file
-to check it against. Copy `postgrejs_gateway.so` into the
-directory `pg_config --pkglibdir` prints.
+Each gateway release attaches the module, `postgrejs_gateway`, for PostgreSQL 18 and 19 on Linux
+`x86_64` and `aarch64`, each with a `.sha256` file to check it against. Take the archive for your
+server's major version:
 
-To build it yourself, install the PostgreSQL 18 server headers, OpenSSL and Kerberos
-(`postgresql-server-dev-18`, `libssl-dev` and `libkrb5-dev` on Debian and Ubuntu), then run, in the
-`gateway/validator` directory of [panates/postgrejs](https://github.com/panates/postgrejs):
+- PostgreSQL 18: `postgrejs_gateway-<version>-pg18-<arch>-linux-gnu.tar.gz`
+- PostgreSQL 19: `postgrejs_gateway-<version>-pg19-<arch>-linux-gnu.tar.gz`
+
+Copy `postgrejs_gateway.so` into the directory `pg_config --pkglibdir` prints.
+
+To build it yourself, install your server's headers, OpenSSL and Kerberos
+(`postgresql-server-dev-18` or `postgresql-server-dev-19`, `libssl-dev` and `libkrb5-dev` on Debian
+and Ubuntu), then run, in the `gateway/validator` directory of
+[panates/postgrejs](https://github.com/panates/postgrejs), with your server's `pg_config`:
 
 ```bash
 make PG_CONFIG=/usr/lib/postgresql/18/bin/pg_config
@@ -189,7 +194,7 @@ From then on the session is like any other: its other connections join it, and i
 ways. It does not end when the access token expires.
 
 Access tokens need the same setup as [session tickets](#setup):
-PostgreSQL 18 behind an agent that takes token logins. A login with an access token to a database
+PostgreSQL 18 or 19 behind an agent that takes token logins. A login with an access token to a database
 that no such agent serves is refused with `28000`, as is any token the gateway does not accept.
 The gateway's log says why, and never shows the token. A login that names no database goes to the
 database named like the token's role, as PostgreSQL's own default does.

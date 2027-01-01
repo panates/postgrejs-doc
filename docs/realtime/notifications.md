@@ -65,9 +65,14 @@ await connection.unListenAll(); // sends UNLISTEN *
 ```
 
 `unListen()` is a no-op if no callback is registered for that channel.
-`unListenAll()` is also called automatically when the connection closes, so a
-`Connection` never leaves a `LISTEN` registered against the server after it
-disconnects.
+`close()` drops the connection's subscriptions too, so you don't have to call
+`unListenAll()` first. This includes a connection that goes back to a pool,
+whose session stays open on the server.
+
+:::note Since 3.18.3
+Before 3.18.3, closing a pooled connection removed the callbacks but left the
+`LISTEN` registered on the server. Call `unListenAll()` yourself there.
+:::
 
 ### The `NotificationMessage` shape
 

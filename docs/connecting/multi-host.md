@@ -32,6 +32,8 @@ await connection.connect();
 
 A list can mix `ws://` and `wss://` [WebSocket relay addresses](./browsers.md) with ordinary hosts (since 3.17.0); each relay address is kept whole and takes no port.
 
+Each host gets the full [`connectTimeoutMs`](./single-connection.md#connect-timeout) (30 seconds by default) to accept the connection, finish TLS and complete the login. When the time runs out, postgrejs moves on to the next host. Before 3.18.3 the limit covered only the TCP connect, so a host that accepted the connection and then stayed silent was never skipped. A login the server refuses, for example for a wrong password, rejects `connect()` without trying the other hosts.
+
 Host selection happens when a connection is opened, so a cluster that has already failed over to another node is picked up on the *next* connect — a query already in flight when a server goes down still fails and must be retried by the caller.
 
 ## `targetSessionAttrs`
